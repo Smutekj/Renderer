@@ -167,8 +167,7 @@ public:
                     ShaderType type,
                     const std::vector<std::filesystem::path> &include_dirs = {});
     void pushShaderCode(const std::string &shader_code,
-                    ShaderType type
-                    );
+                        ShaderType type);
     void linkShaders();
 
     void use();
@@ -192,12 +191,12 @@ private:
 };
 
 using ShaderCodeString = std::string;
-using ShaderCodeLiteral = const char*;
+using ShaderCodeLiteral = const char *;
 using ShaderCodeRepresentation = std::variant<ShaderCodeString, ShaderCodeLiteral, std::filesystem::path>;
 struct ShaderRepresentation
 {
-   ShaderType type; 
-   ShaderCodeRepresentation code;
+    ShaderType type;
+    ShaderCodeRepresentation code;
 };
 
 class ShaderProgramHolder
@@ -223,6 +222,13 @@ public:
     bool eraseShader(const std::string &id);
     void refresh();
 
+    template <
+        class EnumType,
+        class = typename std::enable_if_t<std::is_enum_v<EnumType>>>
+    ShaderProgram &getShader(EnumType id)
+    {
+        return getShader(static_cast<std::size_t>(id));
+    }
     ShaderProgram &getShader(const std::string &id);
     ShaderProgram &getShader(std::size_t index);
 
