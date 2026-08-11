@@ -44,10 +44,7 @@ public:
     void drawBatched(DrawableT &drawable, const std::string &shader_id, TextureArray textures = {0, 0});
 
     template <class DrawableT>
-    void drawBatched(DrawableT &drawable, ShaderProgram &shader, TextureArray textures = {0, 0});
-    
-    template <class DrawableT>
-    void drawBatched(DrawableT &drawable, TextureArray textures = {0, 0});
+    void drawBatched(DrawableT &drawable, TextureArray textures, ShaderProgram *p_shader_program = nullptr);
 
     template <class DrawableT>
     void registerDrawable();
@@ -122,17 +119,11 @@ void Renderer::drawBatched(DrawableT &drawable, const std::string &shader_id, Te
 }
 
 template <class DrawableT>
-void Renderer::drawBatched(DrawableT &drawable, ShaderProgram &shader, TextureArray textures)
+void Renderer::drawBatched(DrawableT &drawable, TextureArray textures, ShaderProgram *p_shader_program)
 {
-    BatchConfig config(textures, &shader);
-    m_batches.pushDrawable(drawable.getInstance(), config);
-}
+    BatchConfig config(textures,
+                       p_shader_program ? p_shader_program : DrawableT::p_default_shader);
 
-template <class DrawableT>
-void Renderer::drawBatched(DrawableT &drawable, TextureArray textures)
-{
-    assert(DrawableT::p_default_shader);
-    BatchConfig config(textures, &DrawableT::p_default_shader);
     m_batches.pushDrawable(drawable.getInstance(), config);
 }
 

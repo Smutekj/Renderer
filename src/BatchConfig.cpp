@@ -18,8 +18,8 @@ BatchConfig::BatchConfig(TextureArray tex_ids, Shader *p_shader)
 }
 
 BatchConfig::BatchConfig(TextureArray tex_ids, ShaderProgram *shader)
-    : shader_id(p_shader->getId()),
-      p_shader_program(p_shader_program)
+    : shader_id(shader->getId()),
+      p_shader_program(shader)
 {
     std::copy(tex_ids.begin(), tex_ids.end(), texture_ids.begin());
 }

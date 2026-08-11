@@ -88,13 +88,13 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
         layout.max_instance_count = 30000;
 
         layout.max_vertex_buffer_count = 6; //! vertices are just a square
-        layout.instance_size = sizeof(SpriteInstance);
+        layout.instance_size = sizeof(SpriteDrawable);
         layout.vertex_attirbutes = SpriteVertexLayout::getVertexAttributes();
         layout.vertex_size = SpriteVertexLayout::size;
 
         auto vertex_data = SpriteVertexLayout::getVertexData();
         return [=]()
-        { return std::make_unique<DepthBatch<SpriteInstance>>(vertex_data, layout); };
+        { return std::make_unique<DepthBatch<SpriteDrawable>>(vertex_data, layout); };
     }
 
     Vec2 trans = {0, 0};

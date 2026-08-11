@@ -171,6 +171,8 @@ public:
     void linkShaders();
 
     void use();
+    
+    GLuint getId()const;
 
     bool isValid() const;
 

@@ -104,7 +104,7 @@ static std::istringstream loadFileToStream(const std::string &path)
 //! \brief the uniform names-values pairs are stored in \p shader_data
 //! \param shader_data
 //! \param filename
-void static extractUniformNamesFromCode(VariablesData &shader_data, const std::string &code)
+static void extractUniformNamesFromCode(VariablesData &shader_data, const std::string &code)
 {
     auto lines = separateLine(code, '\n');
     for (auto &line : lines)
@@ -142,7 +142,7 @@ void static extractUniformNamesFromCode(VariablesData &shader_data, const std::s
 //!         This is necessary because
 //! \param code       string containing old shader code
 //! \returns new string with reduced code
-std::string removeInitialValues(const std::string &code)
+static std::string removeInitialValues(const std::string &code)
 {
     std::string new_code;
     auto lines = separateLine(code, '\n');
@@ -826,16 +826,18 @@ ShaderProgram::~ShaderProgram()
 ShaderProgram::ShaderProgram(ShaderProgram &&other)
 {
     m_id = std::exchange(other.m_id, 0);
-    m_uniforms = std::move(other.m_uniforms);
+    m_uniforms = other.m_uniforms;
     m_linked = other.m_linked;
     m_valid = other.m_valid;
+    name = std::move(other.name);
 }
 ShaderProgram &ShaderProgram::operator=(ShaderProgram &&other)
 {
     m_id = std::exchange(other.m_id, 0);
-    m_uniforms = std::move(other.m_uniforms);
+    m_uniforms = other.m_uniforms;
     m_linked = other.m_linked;
     m_valid = other.m_valid;
+    name = std::move(other.name);
     return *this;
 }
 
@@ -855,12 +857,13 @@ void ShaderProgram::pushShader(const std::filesystem::path &shader_code_path,
 }
 
 void ShaderProgram::pushShaderCode(const std::string &shader_code,
-                               ShaderType type )
+                                   ShaderType type)
 {
-    Shader2 shader{shader_code, type};
-
     extractUniformNamesFromCode(m_uniforms, shader_code);
     extractTextureNamesFromCode(m_uniforms, shader_code);
+
+    std::string cleaned_code = removeInitialValues(shader_code);
+    Shader2 shader{cleaned_code, type};
 
     if (!shader.isCompiled())
     {
@@ -918,7 +921,7 @@ void ShaderProgram::setUniform(const std::string &uniform_name, UniformType valu
 {
     if (!m_uniforms.uniforms.contains(uniform_name))
     {
-        std::cout << "WARNING: Uniform Name: " << uniform_name << " Does not exist!" << std::endl;
+        LOGW("Uniform Name: %s, does not exist!", uniform_name.c_str());
         return;
     }
 
@@ -1005,8 +1008,8 @@ void ShaderProgramHolder::insertShader(const std::string &id,
     }
 
     m_shader_data.push_back(data);
+    program.name = id;
     m_shaders.emplace_back(std::move(program));
-    
 }
 
 bool ShaderProgramHolder::eraseShader(const std::string &id)
@@ -1089,4 +1092,9 @@ ShaderProgram &ShaderProgramHolder::getShader(std::size_t index)
 {
     assert(index < m_shaders.size());
     return m_shaders.at(index);
+}
+
+GLuint ShaderProgram::getId() const
+{
+    return m_id;
 }
