@@ -61,6 +61,7 @@ struct BlurredRect : public Drawable<BlurredRect>
 
         layout.vertex_attirbutes = SpriteVertexLayout::getVertexAttributes();
         layout.vertex_size = SpriteVertexLayout::size;
+        layout.depth_offset = offsetof(BlurredRect, depth);
 
         layout.instance_size = sizeof(BlurredRect);
         layout.max_vertex_buffer_count = 6; //! vertices are just a square

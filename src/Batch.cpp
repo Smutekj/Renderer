@@ -8,7 +8,9 @@
 #include "IncludesGl.h"
 
 BatchI::BatchI(VAOId layout)
-    : m_layout(layout)
+    : m_layout(layout),
+    m_instance_size(layout.instance_size),
+    m_depth_offset(layout.depth_offset)
 {
     glGenBuffers(1, &m_vertex_buffer);
     glGenBuffers(1, &m_instance_buffer);
@@ -41,7 +43,6 @@ std::unique_ptr<BatchI> makeSpriteBatch()
 
     auto p_batch = std::make_unique<DepthBatch<SpriteInstance>>(vertex_data, layout);
 
-    p_batch->m_depth_offset = offsetof(SpriteInstance, depth);
     p_batch->m_instance_size = layout.instance_size;
 
     return std::move(p_batch);
@@ -72,7 +73,7 @@ std::unique_ptr<BatchI> makeTextBatch()
 
     auto p_batch = std::make_unique<DepthBatch<TextInstance>>(vertex_data, layout);
 
-    p_batch->m_depth_offset = offsetof(SpriteInstance, depth);
+    p_batch->m_depth_offset = offsetof(TextInstance, depth);
     p_batch->m_instance_size = layout.instance_size;
 
     return p_batch;
@@ -103,6 +104,7 @@ void InstancedBatch::flush(std::size_t begin, std::size_t end, RenderContext con
     {
         if (context.tex_ids[i] != 0)
         {
+            glCheckError();
             glActiveTexture(GL_TEXTURE0 + i);
             glBindTexture(GL_TEXTURE_2D, context.tex_ids[i]);
             glCheckError();
@@ -238,6 +240,7 @@ void VertexBatch::flush(std::size_t begin, RenderContext context)
 {
     flush(begin, m_vertex_count, context);
 }
+
 void VertexBatch::flush(View &view, Shader &shader, TextureArray textures)
 {
     if (m_vertex_count == 0) //! no drawing of empty batches
@@ -389,7 +392,7 @@ void BatchRegistry::renderAll(View &view)
     // {
     //     for (auto &[config, batch] : batch_holder)
     //     {
-    //         batch->flush(view, *config.p_shader, config.texture_ids);
+    //         // batch->flush(view, *config.p_shader, config.texture_ids);
     //     }
     // }
 

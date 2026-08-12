@@ -41,10 +41,10 @@ public:
     Texture(const unsigned char *buffer, std::size_t size, TextureOptions options = {});
 
     ~Texture();
-    Texture(const Texture &other);
-    Texture(Texture &&other) = default;
-    Texture &operator=(const Texture &other) = default;
-    Texture &operator=(Texture &&other) = default;
+    Texture(const Texture &other) = delete;
+    Texture &operator=(const Texture &other) = delete;
+    Texture(Texture &&other);
+    Texture &operator=(Texture &&other);
 
     void loadFromFile(std::string filename, TextureOptions options = {});
     void loadFromBytes(const unsigned char *buffer, std::size_t size, TextureOptions options = {});

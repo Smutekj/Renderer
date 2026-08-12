@@ -31,6 +31,7 @@ struct AnimatedSpritex : public Drawable<AnimatedSpritex>
 
         layout.vertex_attirbutes = SpriteVertexLayout::getVertexAttributes();
         layout.vertex_size = SpriteVertexLayout::size;
+        layout.depth_offset = offsetof(AnimatedSpritex, depth);
 
         layout.instance_size = sizeof(AnimatedSpritex);
         layout.max_vertex_buffer_count = 6; //! vertices are just a square
@@ -71,7 +72,7 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
     {
         VAOId layout;
 
-        SpriteInstance i;
+        SpriteDrawable i;
         layout.instanced_attributes = {
             makeAttribute(i.trans),
             makeAttribute(i.scale),
@@ -89,6 +90,8 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
 
         layout.max_vertex_buffer_count = 6; //! vertices are just a square
         layout.instance_size = sizeof(SpriteDrawable);
+        layout.depth_offset = offsetof(SpriteDrawable, depth);
+
         layout.vertex_attirbutes = SpriteVertexLayout::getVertexAttributes();
         layout.vertex_size = SpriteVertexLayout::size;
 

@@ -6,14 +6,8 @@
 //! \returns true if no texture of this name exists othrewise return false;
 bool TextureHolder::add(const std::string &texture_name, Texture &texture)
 {
-    if (m_textures.count(texture_name) != 0)
-    {
-        return false;
-    }
-
-    m_textures[texture_name] = std::make_shared<Texture>(texture);
-
-    return true;
+    assert(false);
+    return false;
 }
 
 bool TextureHolder::add(const std::string &texture_name, const std::filesystem::path &texture_file_path, TextureOptions opt)

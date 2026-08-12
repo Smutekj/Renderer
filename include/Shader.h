@@ -234,6 +234,8 @@ public:
     ShaderProgram &getShader(const std::string &id);
     ShaderProgram &getShader(std::size_t index);
 
+    
+    void addIncludeDir(std::filesystem::path dir);
 private:
     bool reloadShader(ShaderProgram &old_program, ShaderProgramData &data);
 

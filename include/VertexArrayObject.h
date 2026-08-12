@@ -56,7 +56,8 @@ struct VAOId
     AttributeList instanced_attributes;
     AttributeList vertex_attirbutes;
 
-    std::size_t instance_size;
+    std::size_t instance_size = 0;
+    std::size_t depth_offset = 0;
     std::size_t vertex_size;
 
     std::size_t max_vertex_buffer_count;

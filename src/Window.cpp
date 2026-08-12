@@ -25,56 +25,33 @@ Window::Window(int width, int height)
     SDL_LogSetPriority(SDL_LogCategory::SDL_LOG_CATEGORY_RENDER, SDL_LogPriority::SDL_LOG_PRIORITY_INFO);
 #endif
 
-#if defined(ANDROID)
-    SDL_SetHint(SDL_HINT_ORIENTATIONS,
-                "Portrait PortraitUpsideDown LandscapeLeft LandscapeRight");
     SDL_InitSubSystem(SDL_INIT_VIDEO);
-#endif
-
-#if defined(ANDROID) || defined(EMSCRIPTEN)
-    // Create OpenGL context on SDL window
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
-#else
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
-#endif
-
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    // SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
     // Create SDL window
     Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;
-#if defined(ANDROID)
-    window_flags |=  SDL_WINDOW_RESIZABLE;
-#else
     window_flags |= SDL_WINDOW_RESIZABLE;
-#endif
-
     m_handle =
         SDL_CreateWindow("Space Race",
                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                          width, height,
                          window_flags);
 
+    // Create OpenGL context on SDL window
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    // SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+
+
     m_gl_context = SDL_GL_CreateContext(m_handle);
-#if !defined(ANDROID)
     if (SDL_GL_SetSwapInterval(1) == -1)
     {
         LOGI("VSYNC not supported!");
     }
-#endif
 
-#if defined(ANDROID)
-    gladLoadGLES2((GLADloadfunc)SDL_GL_GetProcAddress);
-#elif defined(EMSCRIPTEN)
-    //! emscripten does it on it's own (I hope)
-#else
     gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress);
-#endif
 
     // bool multisampling_on;
     // glGetBooleanv(GL_MULTISAMPLE, &multisampling_on);

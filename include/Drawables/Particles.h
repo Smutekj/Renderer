@@ -9,6 +9,8 @@
 
 #include <functional>
 
+class ShaderProgram;
+
 //! \struct Particle
 //! \brief contains data used in particle drawing + lifetime management
 struct Particle
@@ -66,7 +68,7 @@ public:
     void setEmitter(std::function<Particle(utils::Vector2f)> new_emitter);
     void setOnParticleDeathCallback(std::function<void(Particle &)> new_updater);
 
-    void setShader(const std::string &shader_id);
+    void setShader(ShaderProgram &shader);
     void clear();
 
 public:
@@ -75,6 +77,8 @@ public:
     utils::Vector2f m_spawn_pos;
     std::function<void(std::vector<Particle> &, int, float)> m_updater_full;
     bool m_active = true;
+
+    ShaderProgram *p_shader = nullptr;
 
 private:
     void integrate(float dt);
@@ -91,13 +95,11 @@ protected:
 
     float m_spawn_period = 0.03; //!< m_spawn_period secs need to pass for one particle
     float m_spawn_timer = 0;     //!< measures frames since last spawn
-    
 
     bool m_repeats = true; //!< true if particles should be created continuously
     size_t n_spawned = 0;  //!< number of live particles
 
-    float m_lifetime = 1.f;                         //!< maximum time of life of the particle in seconds (when particle lives this long, it gets killed)
-    std::string m_shader_id = "VertexArrayDefault"; //!< shader id
+    float m_lifetime = 1.f; //!< maximum time of life of the particle in seconds (when particle lives this long, it gets killed)
 };
 
 //! \class TexturedParticles
@@ -137,14 +139,13 @@ public:
     void setSprite(Sprite sprite);
 
     void update(float dt);
-    
 
 private:
     void destroyDead();
     void createParticle();
     void integrate(float dt);
     void spawn(float dt);
-    
+
 public:
     std::function<void(ParticleData &, float)> updater = [](auto &, float) {};
     std::function<void(ParticleData &)> on_particle_death = [](auto &) {};

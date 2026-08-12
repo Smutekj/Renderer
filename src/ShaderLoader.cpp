@@ -71,6 +71,7 @@ namespace glsl_include
                             full_include_path = include_dir_path / std::filesystem::path{rel_include_path};
                             if (std::filesystem::exists(full_include_path))
                             {
+                                include_path_exists = true;
                                 break;
                             }
                         }

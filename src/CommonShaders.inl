@@ -48,6 +48,7 @@ precision highp float;
 
 layout(location = 0) in vec2 a_position;
 layout(location = 1) in vec2 a_tex_pos;
+
 layout(location = 2) in vec2 a_translation;
 layout(location = 3) in vec2 a_scale;
 layout(location = 4) in mediump float a_angle;

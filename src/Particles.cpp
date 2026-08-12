@@ -136,7 +136,7 @@ void Particles::draw(Renderer &canvas)
         rect.scale = particle.scale;
         rect.pos = particle.pos;
         rect.fill_color = particle.color;
-        canvas.drawBatched(rect, m_shader_id);
+        canvas.drawBatched(rect, {}, p_shader);
         // canvas.drawRectangle(rect);
     }
 }
@@ -175,9 +175,9 @@ bool Particles::getRepeat() const
     return m_repeats;
 }
 
-void Particles::setShader(const std::string &shader_id)
+void Particles::setShader(ShaderProgram& shader)
 {
-    m_shader_id = shader_id;
+    p_shader = &shader;
 }
 
 TexturedParticles::TexturedParticles(int n_parts)

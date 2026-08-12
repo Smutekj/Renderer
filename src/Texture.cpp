@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <filesystem>
+#include <utility>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "../external/stbimage/stb_image.h"
@@ -38,41 +39,63 @@ Texture::~Texture()
     glCheckError();
 }
 
-Texture::Texture(const Texture &other)
-    : m_options(other.getOptions()), m_width(other.m_width), m_height(other.m_height)
+Texture::Texture(Texture &&other)
+    : m_options(other.m_options),
+      m_width(other.m_width),
+      m_height(other.m_height),
+      m_texture_handle(std::exchange(other.m_texture_handle, 0))
 {
-    create(m_width, m_height, m_options);
-
-    // Bind source texture to framebuffer
-    GLuint fboSrc;
-    glGenFramebuffers(1, &fboSrc);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
-    glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, other.m_texture_handle, 0);
-
-    // Bind destination texture to another framebuffer
-    GLuint fboDst;
-    glGenFramebuffers(1, &fboDst);
-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
-    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture_handle, 0);
-
-    // Copy the pixels
-    glBlitFramebuffer(
-        0, 0, m_width, m_height, // src rect
-        0, 0, m_width, m_height, // dst rect
-        GL_COLOR_BUFFER_BIT,
-        GL_NEAREST // or GL_LINEARj
-    );
-
-    // Cleanup
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glDeleteFramebuffers(1, &fboSrc);
-    glDeleteFramebuffers(1, &fboDst);
-
-    glCopyTexImage2D(GL_TEXTURE_2D, 0,
-                     static_cast<GLuint>(m_options.internal_format),
-                     0, 0, m_width, m_height, 0);
-    glBindTexture(GL_TEXTURE_2D, 0);
 }
+
+Texture &Texture::operator=(Texture &&other)
+{
+    m_options = other.m_options;
+    m_width = other.m_width;
+    m_height = other.m_height;
+    m_texture_handle = std::exchange(other.m_texture_handle, 0);
+    return *this;
+}
+
+// Texture &Texture::operator=(const Texture &other)
+// {
+// }
+// Texture::Texture(const Texture &other)
+//     : m_options(other.getOptions()),
+//       m_width(other.m_width),
+//       m_height(other.m_height)
+// {
+//     create(m_width, m_height, m_options);
+
+//     // Bind source texture to framebuffer
+//     GLuint fboSrc;
+//     glGenFramebuffers(1, &fboSrc);
+//     glBindFramebuffer(GL_READ_FRAMEBUFFER, fboSrc);
+//     glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, other.m_texture_handle, 0);
+
+//     // Bind destination texture to another framebuffer
+//     GLuint fboDst;
+//     glGenFramebuffers(1, &fboDst);
+//     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fboDst);
+//     glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture_handle, 0);
+
+//     // Copy the pixels
+//     glBlitFramebuffer(
+//         0, 0, m_width, m_height, // src rect
+//         0, 0, m_width, m_height, // dst rect
+//         GL_COLOR_BUFFER_BIT,
+//         GL_NEAREST // or GL_LINEARj
+//     );
+
+//     // Cleanup
+//     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+//     glDeleteFramebuffers(1, &fboSrc);
+//     glDeleteFramebuffers(1, &fboDst);
+
+//     glCopyTexImage2D(GL_TEXTURE_2D, 0,
+//                      static_cast<GLuint>(m_options.internal_format),
+//                      0, 0, m_width, m_height, 0);
+//     glBindTexture(GL_TEXTURE_2D, 0);
+// }
 
 void Texture::setMappingMinify(TexMappingParam map_min)
 {
@@ -255,19 +278,19 @@ void Texture::bind(int slot) const
     glCheckError();
 }
 
-//! \returns dimensions of the texture 
+//! \returns dimensions of the texture
 Vec2 Texture::getSize() const
 {
     return {static_cast<float>(m_width), static_cast<float>(m_height)};
 }
-//! \returns dimensions of the texture 
+//! \returns dimensions of the texture
 utils::Vector2i Texture::getSizeI() const
 {
     return {m_width, m_height};
 }
 
-//! \brief gives \b y/x aspect ratio of the texture 
-//! \returns 
+//! \brief gives \b y/x aspect ratio of the texture
+//! \returns
 float Texture::getAspect() const
 {
     return static_cast<float>(m_height) / static_cast<float>(m_width);

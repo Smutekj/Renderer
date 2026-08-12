@@ -876,22 +876,36 @@ void ShaderProgram::pushShaderCode(const std::string &shader_code,
 
 void ShaderProgram::linkShaders()
 {
-    if (m_valid)
+    if (!m_valid)
     {
-        glLinkProgram(m_id);
-        glCheckError();
-        std::string info_log;
-        info_log.resize(512);
-        GLint success;
-        glGetProgramiv(m_id, GL_LINK_STATUS, &success);
-        if (!success)
-        {
-            glGetProgramInfoLog(m_id, 512, NULL, info_log.data());
-            LOGE("ERROR::SHADER::LINKING_FAILED\n%sPROGRAM: %s", info_log.c_str(), name.c_str());
-            return;
-        }
-        m_linked = true;
+        LOGW("Trying to link invalidly built shaders!");
     }
+
+    glLinkProgram(m_id);
+    glCheckError();
+    std::string info_log;
+    info_log.resize(512);
+    GLint success;
+    glGetProgramiv(m_id, GL_LINK_STATUS, &success);
+    if (!success)
+    {
+        glGetProgramInfoLog(m_id, 512, NULL, info_log.data());
+        LOGE("ERROR::SHADER::LINKING_FAILED\n%sPROGRAM: %s", info_log.c_str(), name.c_str());
+        return;
+    }
+    m_linked = true;
+
+    //! get texture slots to uniforms
+    for (auto &[key, texture_data] : m_uniforms.textures)
+    {
+        m_uniforms.uniforms[key] = {-1, texture_data.slot, true};
+    }
+    //! get uniform locations
+    for (auto &[key, uniform] : m_uniforms.uniforms)
+    {
+        uniform.location = glGetUniformLocation(m_id, key.c_str());
+    }
+    glCheckError();
 }
 
 void ShaderProgram::use()
@@ -1097,4 +1111,9 @@ ShaderProgram &ShaderProgramHolder::getShader(std::size_t index)
 GLuint ShaderProgram::getId() const
 {
     return m_id;
+}
+
+void ShaderProgramHolder::addIncludeDir(std::filesystem::path dir)
+{
+    m_include_dirs.push_back(dir);
 }
