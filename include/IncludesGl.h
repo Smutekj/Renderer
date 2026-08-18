@@ -69,13 +69,13 @@ GLenum inline glCheckError_(const char *file, int line, const char *message = ""
 //!  WebGL is super slow  with glCheckErrors
 //! https://emscripten.org/docs/optimizing/Optimizing-WebGL.html
 
-#if defined(EMSCRIPTEN) || !defined(DEBUG)
-#define glCheckErrorMsg(x)
-#define glCheckError() []() {}
-#else
+// #if defined(EMSCRIPTEN) || !defined(DEBUG)
+// #define glCheckErrorMsg(x)
+// #define glCheckError() []() {}
+// #else
 #define glCheckErrorMsg(x) glCheckError_(__FILE__, __LINE__, x)
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
-#endif
+// #endif
 
 
 void inline bindVertexAttributes(GLuint buffer, std::vector<int> sizes)

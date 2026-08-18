@@ -4,10 +4,12 @@
 #include "Vector2.h"
 #include "Texture.h"
 #include "Sprite.h"
+#include "Renderer.h"
 
 #include "Utils/ObjectPool.h"
 
 #include <functional>
+#include <span>
 
 class ShaderProgram;
 
@@ -165,3 +167,117 @@ private:
     size_t m_live_count = 0;                   //!< number of live particles
     std::string m_shader_id = "SpriteDefault"; //!< shader id
 };
+
+template <class Drawable>
+class Particles2
+{
+public:
+    struct Particle
+    {
+        Drawable instance;
+        float age = 0.f;
+        Vec2 vel;
+        Vec2 acc;
+    };
+
+    using UpdateFn = std::function<void(std::span<Particle>, float dt)>;
+    using EmitterFn = std::function<Particle(Vec2, float t)>;
+
+public:
+    Particles2(UpdateFn updater,
+               EmitterFn emitter,
+               std::size_t particles_max_count = 100)
+        : updater(updater),
+          emitter(emitter),
+          m_particle_pool(particles_max_count)
+    {
+    }
+
+    void update(float dt);
+    void draw(Renderer &target);
+    void clear();
+
+public:
+    utils::Vector2f pos;
+    ShaderProgram *p_shader = nullptr;
+    TextureArray textures = {};
+
+    float spawn_period = 0.03f; //!< m_spawn_period secs need to pass for one particle
+
+    bool repeats = true; //!< true if particles should be created repeatedly
+    bool active= true;
+
+    UpdateFn updater;
+    EmitterFn emitter;
+
+private:
+    utils::VectorMap<Particle> m_particle_pool;
+    float m_spawn_timer = 0; //!< measures frames since last spawn
+};
+
+template <class Drawable>
+void Particles2<Drawable>::update(float dt)
+{
+    if (!active)
+    {
+        return;
+    }
+    assert(emitter);
+    assert(updater);
+
+    m_spawn_timer += dt;
+    int particles_to_spawn = std::floor((m_spawn_timer + dt) / spawn_period) - std::floor(m_spawn_timer / spawn_period);
+
+    //! take into account non-repeating systems
+    particles_to_spawn *= (repeats || m_particle_pool.size() < m_particle_pool.capacity());
+    if (!repeats &&
+        (particles_to_spawn + m_particle_pool.size() > m_particle_pool.capacity()))
+    {
+        particles_to_spawn = m_particle_pool.capacity() - m_particle_pool.size();
+    }
+
+    for (int i = 0; i < particles_to_spawn; ++i)
+    {
+        Particle new_particle = emitter(pos, m_spawn_timer);
+        m_particle_pool.insert(new_particle);
+    }
+    m_spawn_timer -= std::floor(m_spawn_timer / spawn_period) * spawn_period;
+
+    updater(m_particle_pool.getSpan(), dt);
+
+    //! destroy dead particles
+    std::vector<Particle> &particles = m_particle_pool.getData();
+    size_t p_ind = 0;
+    while (p_ind < m_particle_pool.size())
+    {
+        Particle &particle = particles[p_ind];
+        if (particle.age > particle.life_time)
+        {
+            m_particle_pool.removeByEntityInd(m_particle_pool.getEntityInd(p_ind));
+        }
+        else
+        {
+            p_ind++;
+        }
+    }
+}
+
+template <class Drawable>
+void Particles2<Drawable>::clear()
+{
+    m_particle_pool.clear();
+    m_spawn_timer = 0.f;
+}
+
+template <class Drawable>
+void Particles2<Drawable>::draw(Renderer &canvas)
+{
+    std::span<Particle> particles = m_particle_pool.getSpan();
+    std::size_t particle_count = m_particle_pool.size();
+
+    for (std::size_t p_ind = 0; p_ind < particle_count; ++p_ind)
+    {
+        Particle &particle = particles[p_ind];
+        canvas.drawBatched(particle.instance, textures, p_shader);
+    }
+}

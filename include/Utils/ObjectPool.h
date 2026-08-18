@@ -2,6 +2,7 @@
 #pragma once
 
 #include <vector>
+#include <span>
 #include <stdexcept>
 
 namespace utils
@@ -16,7 +17,6 @@ namespace utils
 
         void removeByDataInd(int data_ind);
         void removeByEntityInd(int entity_ind);
-
         size_t insert(auto &&datum);
 
         void clear();
@@ -28,6 +28,7 @@ namespace utils
         size_t getEntityInd(int data_ind) const;
 
         std::vector<Type> &getData();
+        std::span<Type> getSpan();
 
     private:
         std::size_t n_max_entities = 0;
@@ -49,6 +50,12 @@ namespace utils
     std::vector<T> &VectorMap<T>::getData()
     {
         return m_data;
+    }
+    
+    template <class T>
+    std::span<T> VectorMap<T>::getSpan()
+    {
+        return std::span<T>{m_data.begin(), end(m_data)};
     }
 
     template <class T>
