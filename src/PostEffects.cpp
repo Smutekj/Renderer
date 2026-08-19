@@ -70,33 +70,14 @@ TexMip::TexMip(int width, int height, TextureOptions option)
 {
 }
 
-BloomPhysical::BloomPhysical(int width, int height, int mip_count, TextureOptions options,
-                             float source_weight, float filter_radius, float threshold)
-    : m_tex_options(options),
-      m_mip_count(mip_count),
-      m_filter_radius(filter_radius),
-      m_brightness_threshold(threshold),
-      m_bright_pixels(width, height, options),
-      m_brightness_pass(std::string{vertex_sprite_code_direct},
-                        std::string{fragment_brightness_code}),
-      m_downsample_cheap_pass(std::string{vertex_sprite_code_direct},
-                              std::string{fragment_downsample_cheap_code}),
-      m_downsample_pass(std::string{vertex_sprite_code_direct},
-                        std::string{fragment_downsample13_code}),
-      m_upsample_pass(std::string{vertex_sprite_code_direct},
-                      std::string{fragment_upsample_blur_code}),
-      m_mixer_pass(std::string{vertex_sprite_code_direct},
-                   std::string{fragment_upsample_mix_code})
-{
-    initMips(width, height, options);
-}
 
 BloomPhysical::BloomPhysical(int width, int height, TextureOptions tex_options, BloomParams parameters)
     : m_tex_options(tex_options),
       m_mip_count(parameters.mip_count),
-      m_brightness_threshold(parameters.brightness_threshold),
-      m_filter_radius(parameters.filter_radius),
-      m_source_weight(parameters.source_weight),
+      brightness_threshold(parameters.brightness_threshold),
+      filter_radius(parameters.filter_radius),
+      source_weight(parameters.source_weight),
+      color_modulation(parameters.color_modulation),
       m_bright_pixels(width, height, tex_options),
       m_brightness_pass(std::string{vertex_sprite_code_direct},
                         std::string{fragment_brightness_code}),
@@ -114,7 +95,7 @@ BloomPhysical::BloomPhysical(int width, int height, TextureOptions tex_options, 
 
 void BloomPhysical::initMips(int width, int height, TextureOptions options)
 {
-    m_brightness_pass.setUniform("u_brightness_theshold", m_brightness_threshold);
+    m_brightness_pass.setUniform("u_brightness_theshold", brightness_threshold);
 
     m_mips.clear();
     m_mips.reserve(m_mip_count); //! THIS IS IMPORTANT, OTHERWISE YOU INVALIDATE PREVIOUS MIPS  WHEN PUSHING BACK.
@@ -134,7 +115,9 @@ void BloomPhysical::resizeImpl(int w, int h)
 
 void BloomPhysical::process(Texture &source, Renderer &target)
 {
-    m_upsample_pass.setUniform("u_filter_radius", m_filter_radius / target.m_view.getScale().x);
+    m_upsample_pass.setUniform("u_filter_radius", filter_radius / target.m_view.getScale().x);
+
+    using bf = BlendFactor;
 
     for (auto &mip : m_mips)
     {
@@ -170,11 +153,11 @@ void BloomPhysical::process(Texture &source, Renderer &target)
     // writeTextureToFile("../", "US-mip-" + std::to_string(1) + ".png", m_mips.at(0).pixels);
 
     auto &bloom_src = m_mips.front().pixels;
-    //    auto &bloom_src = m_bright_pixels;
 
+    m_mixer_pass.setUniform("u_source_weight", source_weight);
+    m_mixer_pass.setUniform("u_color_modulation", color_modulation);
     m_mixer_pass.setUniform("u_aspect_ratio", m_mips.front().getAspect());
-    using bf = BlendFactor;
-    setBlendParams({bf::SrcAlpha, bf::One, bf::One, bf::OneMinusSrcAlpha});
+    setBlendParams({bf::One, bf::One, bf::One, bf::OneMinusSrcAlpha});
     m_screen_sprite.draw(target.getTarget(), m_mixer_pass, source, bloom_src.getTexture());
 }
 

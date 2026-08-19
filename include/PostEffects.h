@@ -74,9 +74,10 @@ private:
 
 struct BloomParams
 {
-    float source_weight = 1.;
+    float source_weight = 1.f;
     float filter_radius = 0.005;
     float brightness_threshold = 1.f;
+    float color_modulation = 1.5f;
     int mip_count = 3;
 };
 
@@ -84,12 +85,6 @@ class BloomPhysical : public PostEffect
 {
 
 public:
-    BloomPhysical(int width, int height,
-                  int mip_count = 3,
-                  TextureOptions options = {},
-                  float source_weight = 1.f,
-                  float filter_radius = 0.005f,
-                  float brightness_threshold = 1.f);
     BloomPhysical(int width, int height,
                   TextureOptions options = {},
                   BloomParams params = {});
@@ -99,12 +94,15 @@ public:
 
     void initMips(int width, int height, TextureOptions option);
 
+public:
+    float brightness_threshold;
+    float filter_radius;
+    float source_weight;
+    float color_modulation;
+
 private:
     TextureOptions m_tex_options;
     int m_mip_count;
-    float m_brightness_threshold;
-    float m_filter_radius;
-    float m_source_weight;
 
     FrameBuffer m_bright_pixels;
     ScreenSprite m_screen_sprite;

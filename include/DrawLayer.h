@@ -29,6 +29,7 @@ public:
     
     std::size_t addEffect(std::unique_ptr<PostEffect> effect);
     void removeEffect(std::size_t id);
+    PostEffect* getEffect(std::size_t id);
     std::size_t effectsCount()const;
 
     void setBackground(Color c);

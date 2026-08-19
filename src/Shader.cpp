@@ -148,8 +148,13 @@ static std::string removeInitialValues(const std::string &code)
     auto lines = separateLine(code, '\n');
     for (auto &line : lines)
     {
-        //! remove intial values
-        if (line.find("uniform") != std::string::npos && line.find("=") != std::string::npos)
+        auto equal_sign_pos = line.find("=");
+        auto uniform_pos = line.find("uniform");
+        bool layout_not_found = line.find("layout") == std::string::npos;
+        bool uniform_found = uniform_pos != std::string::npos;
+
+        //! remove intial values (beware, uniform can also be part of UBO block!!!)
+        if (layout_not_found && uniform_found && equal_sign_pos > uniform_pos)
         {
             line = line.substr(0, line.find("=")) += ";";
         }
@@ -806,6 +811,7 @@ bool Shader2::compile(const std::string &source_code)
 
         glGetShaderInfoLog(m_id, log_length, NULL, log_info_text.data());
         LOGE("ERROR IN COMPILATION OF SHADER TYPE: %s\n %s", getShaderTypeName(m_type).c_str(), log_info_text.c_str());
+        LOGI("CODE:\n %s", shader_code);
         return false;
     };
 

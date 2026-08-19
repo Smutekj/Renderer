@@ -643,6 +643,7 @@ uniform sampler2D u_source;
 uniform sampler2D u_texture;
 
 uniform float u_filter_radius;
+uniform float u_color_modulation = 1.5f;
 uniform float u_source_weight = 1.;
 uniform float u_aspect_ratio = 1.;
 
@@ -680,9 +681,9 @@ vec4 upsample = e*4.0;
      upsample += (b+d+f+h)*2.0;
      upsample += (a+c+g+i);
      upsample *= 1.0 / 16.0;
-     vec4 tone_mapped = vec4(1.0) - exp(-(upsample + u_source_weight * source_color)*1.5);
+     vec4 tone_mapped = vec4(1.0) - exp(-(upsample + u_source_weight * source_color * source_color.a)*u_color_modulation);
      float alpha = min(max(tone_mapped.a, source_color.a), 1.);
-     FragColor =  vec4(tone_mapped.rgb, alpha);
+     FragColor =  vec4(tone_mapped.rgb, 1.f);
  }
 )V0G0N";
 

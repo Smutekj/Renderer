@@ -47,6 +47,15 @@ bool DrawLayer::isActive() const
     return m_is_active;
 }
 
+PostEffect *DrawLayer::getEffect(std::size_t id)
+{
+    if(id >= m_effects.size())
+    {
+        return nullptr;
+    }
+    return m_effects.at(id).get();
+}
+
 void DrawLayer::draw(Renderer &window_rend)
 {
     int n_effects = m_effects.size();
