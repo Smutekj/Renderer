@@ -68,6 +68,11 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
     using VertexType = SpriteVertexLayout;
     using InstanceType = SpriteDrawable;
 
+    float getAspect() const
+    {
+        return tex_size.y / tex_size.x;
+    }
+
     static BatchRegistry::BatchMaker makeBatchImpl()
     {
         VAOId layout;
@@ -105,6 +110,6 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
     float angle = 0;
     Vec2 tex_coords = {0, 0};
     Vec2 tex_size = {0, 0};
-    Color color = {1,1,1,1};
+    Color color = {1, 1, 1, 1};
     float depth = -std::numeric_limits<float>::infinity();
 };
