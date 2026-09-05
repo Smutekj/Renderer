@@ -18,6 +18,7 @@ public:
     utils::Vector2i getSize() const;
     void bind();
     float getAspect() const;
+    GLuint getTargetHandle()const;
 
     //! \brief does not necessarily clear the currently bound RenderTarget!!! DO NOT FORGET!!!
     void clear(Color c);

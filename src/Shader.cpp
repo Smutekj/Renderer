@@ -919,6 +919,7 @@ void ShaderProgram::use()
     if (m_linked)
     {
         glUseProgram(m_id);
+        glCheckError();
         updateUniforms();
     }
     else
@@ -951,20 +952,39 @@ void ShaderProgram::setUniform(const std::string &uniform_name, UniformType valu
 
 void ShaderProgram::updateUniforms()
 {
-    for (auto it = m_uniforms.uniforms.begin(); it != m_uniforms.uniforms.end(); it++)
+    // for (auto it = m_uniforms.uniforms.begin(); it != m_uniforms.uniforms.end(); it++)
+    // {
+    //     const std::string &key = it->first;
+    //     auto &uniform = it->second;
+    //     if (uniform.needs_update)
+    //     {
+    //         glCheckErrorMsg((key + " does not exist in the shader").c_str());
+    //         std::visit(
+    //             [this, &key](auto &&v)
+    //             {
+    //                 using T = std::decay_t<decltype(v)>;
+    //                 updateUniform<T>(m_id, key, v);
+    //             },
+    //             uniform.value);
+
+    //         uniform.needs_update = false;
+    //     }
+    // }
+
+    for (auto &it : m_uniforms.uniforms)
     {
-        const std::string &key = it->first;
-        auto &uniform = it->second;
-        if (uniform.needs_update)
+        const std::string &key = it.first;
+        auto &uniform = it.second;
+        //        assert(glGetUniformLocation(m_id, key.c_str()) == uniform.location);
+        if (uniform.needs_update && uniform.location != -1)
         {
-            glCheckErrorMsg((key + " does not exist in the shader").c_str());
-            std::visit(
-                [this, &key](auto &&v)
-                {
-                    using T = std::decay_t<decltype(v)>;
-                    updateUniform<T>(m_id, key, v);
-                },
-                uniform.value);
+            auto update_value = [location = uniform.location](auto &&v)
+            {
+                using T = std::decay_t<decltype(v)>;
+                updateUniform<T>(location, v);
+            };
+            std::visit(update_value, uniform.value);
+            glCheckErrorMsg((key + std::string{" does not exist in the shader "}).c_str());
 
             uniform.needs_update = false;
         }

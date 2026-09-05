@@ -53,6 +53,29 @@ static void initDefaultShaders()
     s_default_initialized = true;
 }
 
+Renderer::Renderer()
+      : m_viewport(0.f, 0.f, 1.f, 1.f)
+{
+    initDefaultShaders();
+
+    //! load default shaders
+    m_shaders.loadFromCode("VertexArrayDefault", vertex_vertexarray_code, fragment_fullpass_code);
+    m_shaders.loadFromCode("SpriteDefault", vertex_sprite_code, fragment_fullpass_texture_code);
+    m_shaders.loadFromCode("SpritePass", vertex_sprite_code, fragment_fullpass_texture_code_no_alpha);
+    m_shaders.loadFromCode("TextDefault", vertex_sprite_code, fragment_text_code);
+    m_shaders.loadFromCode("TextDefaultSDF", vertex_text_code, fragment_text_sdf_code);
+
+    //! register Default Batch Types
+    m_batches.registerBatch<utils::Vector2f, SpriteInstance>(makeSpriteBatch);
+    m_batches.registerBatch<utils::Vector2f, TextInstance>(makeTextBatch);
+    m_batches.registerBatch<Vertex, float>(makeVertexBatch);
+
+    registerDrawable<TextDrawable>(s_default_shaders.getShader("Text"));
+    registerDrawable<SpriteDrawable>(s_default_shaders.getShader("Sprite"));
+
+    m_view = getDefaultView();
+}
+
 Renderer::Renderer(RenderTarget &target)
     : m_target(&target),
       m_viewport(0.f, 0.f, 1.f, 1.f)

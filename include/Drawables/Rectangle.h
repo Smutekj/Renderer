@@ -8,6 +8,7 @@
 
 class Texture;
 class Shader;
+class ShaderProgram;
 class View;
 
 
@@ -39,6 +40,11 @@ public:
     void draw(RenderTarget &target, Shader &shader, const Texture &source, const Texture &source2);
     template <class... Textures>
     void draw(RenderTarget &target, Shader &shader, const Textures &...sources);
+
+    void draw(RenderTarget &target, ShaderProgram& shader, TextureArray texture_handles);
+    void draw(RenderTarget &target, ShaderProgram &shader, const Texture &source);
+    template <class... Textures>
+    void draw(RenderTarget &target, ShaderProgram &shader, const Textures &...sources);
 
     Rectf tex_rect;
 private:

@@ -27,6 +27,7 @@ class Renderer
 
 public:
     explicit Renderer(RenderTarget &target);
+    Renderer();
 
     void drawSprite(Sprite &sprite, const std::string &shader_id = "SpriteDefault");
     void drawText(const Text &text, const std::string &shader_id = "TextDefault");
@@ -48,6 +49,9 @@ public:
 
     template <class DrawableT>
     void drawBatched(DrawableT &drawable, TextureArray textures);
+    
+    template <class DrawableT>
+    void drawBatched(DrawableT &drawable);
 
     template <class DrawableT>
     void registerDrawable();
@@ -125,6 +129,13 @@ template <class DrawableT>
 void Renderer::drawBatched(DrawableT &drawable, TextureArray textures)
 {
     BatchConfig config(textures, DrawableT::p_default_shader);
+    m_batches.pushDrawable(drawable.getInstance(), config);
+}
+
+template <class DrawableT>
+void Renderer::drawBatched(DrawableT &drawable)
+{
+    BatchConfig config(TextureArray{}, DrawableT::p_default_shader);
     m_batches.pushDrawable(drawable.getInstance(), config);
 }
 

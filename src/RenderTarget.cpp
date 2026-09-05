@@ -39,3 +39,8 @@ void RenderTarget::clear(Color color)
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glCheckError();
 }
+
+GLuint RenderTarget::getTargetHandle() const
+{
+    return m_target_handle;
+}

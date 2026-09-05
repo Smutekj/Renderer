@@ -9,7 +9,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/matrix_transform_2d.hpp>
 
-
 static glm::mat4 getMatrix(const Transform &transform)
 {
     glm::mat4 matrix;
@@ -111,13 +110,53 @@ void ScreenSprite::draw(RenderTarget &target, Shader &shader, TextureArray textu
     glBindVertexArray(0);
 }
 
+void ScreenSprite::draw(RenderTarget &target, ShaderProgram &shader, TextureArray texture_handles)
+{
+    glViewport(0, 0, target.getSize().x, target.getSize().y);
+    target.bind();
+    shader.use();
+
+    for (int tex_id = 0; tex_id < texture_handles.size(); ++tex_id)
+    {
+        if (texture_handles[tex_id] != 0)
+        {
+            glActiveTexture(GL_TEXTURE0 + tex_id);
+            glBindTexture(GL_TEXTURE_2D, texture_handles[tex_id]);
+            glCheckError();
+        }
+    }
+
+    glBindVertexArray(m_screen_sprite.getVAO());
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+    glCheckError();
+
+    glBindVertexArray(0);
+}
+
 void ScreenSprite::draw(RenderTarget &target, Shader &shader, const Texture &source)
+{
+    draw(target, shader, TextureArray{source.getHandle(), 0});
+}
+
+void ScreenSprite::draw(RenderTarget &target, ShaderProgram &shader, const Texture &source)
 {
     draw(target, shader, TextureArray{source.getHandle(), 0});
 }
 
 template <class... Textures>
 void ScreenSprite::draw(RenderTarget &target, Shader &shader, const Textures &...sources)
+{
+    static_assert((std::is_same_v<Textures, Texture> && ...),
+                  "All types of sources must have type Texture");
+    // Collect texture handles
+    std::array<TextureHandle, sizeof...(sources)> tex_array{
+        sources.getHandle()...};
+
+    draw(target, shader, tex_array);
+}
+
+template <class... Textures>
+void ScreenSprite::draw(RenderTarget &target, ShaderProgram &shader, const Textures &...sources)
 {
     static_assert((std::is_same_v<Textures, Texture> && ...),
                   "All types of sources must have type Texture");
