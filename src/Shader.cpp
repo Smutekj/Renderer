@@ -790,6 +790,18 @@ std::string getShaderTypeName(ShaderType type)
     return "";
 }
 
+static void logCodeWithLineNumbers(const std::string& source_code)
+{
+    auto lines = separateLine(source_code, '\n');
+    std::string code_with_line_numbers;
+    code_with_line_numbers.reserve(source_code.size() + lines.size());
+    for(int line_number = 0; line_number < lines.size(); ++line_number)
+    {
+        code_with_line_numbers += std::to_string(line_number+1) + " " + lines[line_number] + "\n";
+    }
+    LOGI("Code:\n%s", code_with_line_numbers.c_str());
+}
+
 bool Shader2::compile(const std::string &source_code)
 {
     const char *shader_code = source_code.data();
@@ -810,8 +822,8 @@ bool Shader2::compile(const std::string &source_code)
         log_info_text.resize(log_length + 1);
 
         glGetShaderInfoLog(m_id, log_length, NULL, log_info_text.data());
+        logCodeWithLineNumbers(shader_code);
         LOGE("ERROR IN COMPILATION OF SHADER TYPE: %s\n %s", getShaderTypeName(m_type).c_str(), log_info_text.c_str());
-        LOGI("CODE:\n %s", shader_code);
         return false;
     };
 
