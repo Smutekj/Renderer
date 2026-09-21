@@ -6,16 +6,20 @@
 
 GLint getGlCode(GlBufferType type)
 {
-    switch(type)
+    switch (type)
     {
-        case GlBufferType::SSBO:
-            return GL_SHADER_STORAGE_BUFFER;
-        case GlBufferType::UBO:
-            return GL_UNIFORM_BUFFER;
-        case GlBufferType::VBO:
-            return GL_ARRAY_BUFFER;
-        default:
-            return 0;
+    case GlBufferType::SSBO:
+        return GL_SHADER_STORAGE_BUFFER;
+    case GlBufferType::UBO:
+        return GL_UNIFORM_BUFFER;
+    case GlBufferType::VBO:
+        return GL_ARRAY_BUFFER;
+    case GlBufferType::IndirectCompute:
+        return GL_DISPATCH_INDIRECT_BUFFER;
+    case GlBufferType::IndirectDraw:
+        return GL_DRAW_INDIRECT_BUFFER;
+    default:
+        return 0;
     }
 }
 
@@ -63,6 +67,11 @@ void GlBuffer::bind()
     m_binding = 0;
 }
 
+void GlBuffer::bind(GlBufferType type, GLuint binding)
+{
+    glBindBufferBase(getGlCode(type), binding, m_handle);
+}
+
 void GlBuffer::unbind()
 {
     glBindBufferBase(getGlCode(m_type), m_binding, 0);
@@ -70,10 +79,10 @@ void GlBuffer::unbind()
 
 GLuint GlBuffer::getHandle() const
 {
-    return m_handle; 
+    return m_handle;
 }
 
-void swapBuffers(GlBuffer& b1, GlBuffer& b2)
+void swapBuffers(GlBuffer &b1, GlBuffer &b2)
 {
     std::swap(b1.m_handle, b2.m_handle);
     std::swap(b1.m_binding, b2.m_binding);

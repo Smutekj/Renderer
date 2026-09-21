@@ -6,7 +6,9 @@ enum class GlBufferType
 {
     SSBO,
     UBO,
-    VBO
+    VBO,
+    IndirectDraw,
+    IndirectCompute
 };
 
 class GlBuffer;
@@ -24,15 +26,16 @@ public:
     void setData(std::size_t bytes_size, const void *data, std::size_t offset);
 
     void bind(GLuint binding);
+    void bind(GlBufferType type, GLuint binding);
     void bind();
     void unbind();
 
     GLuint getHandle() const;
 
 private:
-    GLuint m_handle = 0;
     GLuint m_binding;
 
+    GLuint m_handle = 0;
     std::size_t m_size = 0; //! in bytes
 
     GlBufferType m_type;
