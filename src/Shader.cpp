@@ -30,6 +30,10 @@ void updateUniform(GLint location, const ValueType &value)
     {
         glUniform1i(location, value);
     }
+    else if constexpr (std::is_same_v<ValueType, uint32_t>)
+    {
+        glUniform1ui(location, value);
+    }
     else if constexpr (std::is_same_v<ValueType, glm::vec2>)
     {
         glUniform2f(location, value.x, value.y);
@@ -670,6 +674,10 @@ UniformType extractValue(const std::string &type_string, const std::string &init
         {
             value = 0;
         }
+        else if (type_string == "uint")
+        {
+            value = 0;
+        }
         else if (type_string == "vec2")
         {
             value = utils::Vector2f(1, 1);
@@ -699,6 +707,10 @@ UniformType extractValue(const std::string &type_string, const std::string &init
             value = std::stof(value_string);
         }
         else if (type_string == "int")
+        {
+            value = std::stoi(value_string);
+        }
+        else if (type_string == "uint")
         {
             value = std::stoi(value_string);
         }
@@ -964,25 +976,6 @@ void ShaderProgram::setUniform(const std::string &uniform_name, UniformType valu
 
 void ShaderProgram::updateUniforms()
 {
-    // for (auto it = m_uniforms.uniforms.begin(); it != m_uniforms.uniforms.end(); it++)
-    // {
-    //     const std::string &key = it->first;
-    //     auto &uniform = it->second;
-    //     if (uniform.needs_update)
-    //     {
-    //         glCheckErrorMsg((key + " does not exist in the shader").c_str());
-    //         std::visit(
-    //             [this, &key](auto &&v)
-    //             {
-    //                 using T = std::decay_t<decltype(v)>;
-    //                 updateUniform<T>(m_id, key, v);
-    //             },
-    //             uniform.value);
-
-    //         uniform.needs_update = false;
-    //     }
-    // }
-
     for (auto &it : m_uniforms.uniforms)
     {
         const std::string &key = it.first;

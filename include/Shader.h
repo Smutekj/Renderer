@@ -35,6 +35,7 @@ struct TextureGlData
 using UniformType = std::variant<float,
                                  bool,
                                  int,
+                                 uint32_t,
                                  glm::vec4,
                                  glm::vec3,
                                  glm::vec2,

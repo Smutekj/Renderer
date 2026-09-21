@@ -1,0 +1,80 @@
+#include "Buffer.h"
+
+#include <cassert>
+
+#include "IncludesGl.h"
+
+GLint getGlCode(GlBufferType type)
+{
+    switch(type)
+    {
+        case GlBufferType::SSBO:
+            return GL_SHADER_STORAGE_BUFFER;
+        case GlBufferType::UBO:
+            return GL_UNIFORM_BUFFER;
+        case GlBufferType::VBO:
+            return GL_ARRAY_BUFFER;
+        default:
+            return 0;
+    }
+}
+
+GlBuffer::~GlBuffer()
+{
+    if (m_handle != 0)
+    {
+        glDeleteBuffers(1, &m_handle);
+    }
+}
+
+void GlBuffer::initialize(GlBufferType type, std::size_t max_size)
+{
+    m_size = max_size;
+    m_type = type;
+
+    GLint gl_type = getGlCode(type);
+    glCreateBuffers(1, &m_handle);
+    glBindBuffer(gl_type, m_handle);
+    glBufferData(gl_type, m_size, nullptr, GL_STREAM_DRAW);
+    glCheckError();
+    glBindBuffer(gl_type, 0);
+}
+
+void GlBuffer::setData(std::size_t bytes_size, const void *data, std::size_t offset)
+{
+    GLint gl_type = getGlCode(m_type);
+
+    assert(offset + bytes_size <= m_size);
+    glBindBufferBase(gl_type, m_binding, m_handle);
+    glBufferSubData(gl_type, offset, bytes_size, data);
+    glCheckError();
+}
+
+void GlBuffer::bind(GLuint binding)
+{
+    glBindBufferBase(getGlCode(m_type), binding, m_handle);
+    m_binding = binding;
+}
+
+void GlBuffer::bind()
+{
+    glBindBuffer(getGlCode(m_type), m_handle);
+    glCheckError();
+    m_binding = 0;
+}
+
+void GlBuffer::unbind()
+{
+    glBindBufferBase(getGlCode(m_type), m_binding, 0);
+}
+
+GLuint GlBuffer::getHandle() const
+{
+    return m_handle; 
+}
+
+void swapBuffers(GlBuffer& b1, GlBuffer& b2)
+{
+    std::swap(b1.m_handle, b2.m_handle);
+    std::swap(b1.m_binding, b2.m_binding);
+}
