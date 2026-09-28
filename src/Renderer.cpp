@@ -54,7 +54,7 @@ static void initDefaultShaders()
 }
 
 Renderer::Renderer()
-      : m_viewport(0.f, 0.f, 1.f, 1.f)
+    : m_viewport(0.f, 0.f, 1.f, 1.f)
 {
     initDefaultShaders();
 
@@ -73,7 +73,6 @@ Renderer::Renderer()
     registerDrawable<TextDrawable>(s_default_shaders.getShader("Text"));
     registerDrawable<SpriteDrawable>(s_default_shaders.getShader("Sprite"));
 
-    m_view = getDefaultView();
 }
 
 Renderer::Renderer(RenderTarget &target)
@@ -164,6 +163,10 @@ utils::Vector2i Renderer::getMouseInScreen()
 View Renderer::getDefaultView() const
 {
     View default_view;
+    if (!m_target)
+    {
+        return default_view;
+    }
     utils::Vector2f window_size = utils::Vector2f{getTargetSize()};
     default_view.setCenter(window_size / 2.f);
     default_view.setSize(window_size);

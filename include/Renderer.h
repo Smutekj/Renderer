@@ -156,9 +156,7 @@ void Renderer::registerDrawable()
         DrawableT::ID = g_global_drawable_id;
         g_global_drawable_id++;
     }
-    m_batches.registerBatch<typename DrawableT::VertexType,
-                            typename DrawableT::InstanceType>(
-        DrawableT::makeBatch());
+    m_batches.registerBatch<DrawableT>(DrawableT::makeBatch());
 }
 
 template <class DrawableT>
