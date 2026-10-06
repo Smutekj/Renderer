@@ -46,7 +46,7 @@ Window::Window(int width, int height)
 
 
     m_gl_context = SDL_GL_CreateContext(m_handle);
-    if (SDL_GL_SetSwapInterval(1) == -1)
+    if (SDL_GL_SetSwapInterval(0) == -1)
     {
         LOGI("VSYNC not supported!");
     }

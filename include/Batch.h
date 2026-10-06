@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/fwd.hpp>
+
 #include "Vertex.h"
 #include "View.h"
 #include "VertexArray.h"
@@ -22,6 +24,7 @@ class Shader;
 struct RenderContext
 {
     View view;
+    const glm::mat4 *view_mat;
     Shader *p_shader = nullptr;
     ShaderProgram *p_shader_program = nullptr;
     TextureArray tex_ids;
@@ -149,6 +152,7 @@ class Renderer;
 class BatchRegistry
 {
     friend Renderer;
+
 public:
     using BatchMaker = std::function<std::unique_ptr<BatchI>()>;
 
@@ -157,8 +161,8 @@ private:
     using BatchConfigs = std::vector<BatchConfig>;
 
 public:
-    void renderAll(View &view);
-    
+    void renderAll(const glm::mat4& view_mat);
+
     template <class DrawableT>
     void pushDrawable(const DrawableT &instance, const BatchConfig &config)
     {
@@ -230,14 +234,14 @@ public:
         m_batch_configs.push_back({});
         m_batch_makers.push_back(maker);
     }
-    
+
     template <class DrawableT>
     void registerBatch(BatchMaker maker)
     {
         assert(DrawableT::ID != std::numeric_limits<decltype(DrawableT::ID)>::max());
-        if(DrawableT::ID >= m_drawable_type_batch_id.size())
+        if (DrawableT::ID >= m_drawable_type_batch_id.size())
         {
-            m_drawable_type_batch_id.resize(DrawableT::ID+1);
+            m_drawable_type_batch_id.resize(DrawableT::ID + 1);
         }
         m_drawable_type_batch_id.at(DrawableT::ID) = m_batches.size();
 
@@ -248,7 +252,7 @@ public:
 
 private:
     std::unordered_map<std::type_index, std::size_t> m_type2batch_id;
-    
+
     std::vector<std::size_t> m_drawable_type_batch_id;
     std::vector<std::size_t> m_vertex_type_batch_id;
 

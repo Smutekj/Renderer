@@ -25,7 +25,6 @@ float RenderTarget::getAspect() const
 void RenderTarget::bind()
 {
     glBindFramebuffer(GL_FRAMEBUFFER, m_target_handle);
-    glCheckErrorMsg("Error in Bind");
 }
 
 //! \brief clears the target Color and Depth buffers

@@ -29,6 +29,8 @@ public:
     void bind(GlBufferType type, GLuint binding);
     void bind();
     void unbind();
+    
+    std::size_t size()const;
 
     GLuint getHandle() const;
 

@@ -599,7 +599,27 @@ void Renderer::drawAllInto(RenderTarget &target)
     // glm::mat4 view_matrix = getMatrix(m_view);
     // glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_view_ubo);
     // glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(view_matrix), &view_matrix);
-    m_batches.renderAll(m_view);
+    m_batches.renderAll(getMatrix(m_view));
+    // glBindBufferBase(GL_UNIFORM_BUFFER, 1, 0);
+}
+
+void Renderer::drawAllInto(RenderTarget &target, const glm::mat4& view_mat)
+{
+    target.bind();
+
+    setBlendParams(m_blend_factors);
+
+    //! set proper view
+    glViewport(m_viewport.pos_x * target.getSize().x,
+               m_viewport.pos_y * target.getSize().y,
+               m_viewport.width * target.getSize().x,
+               m_viewport.height * target.getSize().y);
+
+    //! set view to all shaders
+    // glm::mat4 view_matrix = getMatrix(m_view);
+    // glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_view_ubo);
+    // glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(view_matrix), &view_matrix);
+    m_batches.renderAll(view_mat);
     // glBindBufferBase(GL_UNIFORM_BUFFER, 1, 0);
 }
 
@@ -609,6 +629,11 @@ void Renderer::drawAllInto(RenderTarget &target)
 void Renderer::drawAll()
 {
     drawAllInto(*m_target);
+}
+
+void Renderer::drawAll(const glm::mat4& view_mat)
+{
+    drawAllInto(*m_target, view_mat);
 }
 
 RenderTarget &Renderer::getTarget()

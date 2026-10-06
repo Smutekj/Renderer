@@ -487,7 +487,6 @@ bool Shader::loadFromCode(const std::string &vertex_code, const std::string &fra
     // delete the shaders as they're linked into our program now and no longer necessary
     glDeleteShader(vertex);
     glDeleteShader(fragment);
-    glCheckError();
 
     //! get texture slots to uniforms
     for (auto &[key, texture_data] : m_variables.textures)
@@ -545,7 +544,6 @@ void Shader::use()
         return;
     }
     glUseProgram(m_id);
-    glCheckErrorMsg("Error in Shader use");
 
     updateUniforms();
 }
@@ -745,9 +743,7 @@ UniformType extractValue(const std::string &type_string, const std::string &init
 Shader2::Shader2(const std::string &source_code, ShaderType type)
     : m_type(type)
 {
-    glCheckError();
     m_id = glCreateShader(getGLCode(m_type));
-    glCheckError();
     compile(source_code);
 }
 Shader2::Shader2(const std::filesystem::path &code_path, ShaderType type)
@@ -755,7 +751,6 @@ Shader2::Shader2(const std::filesystem::path &code_path, ShaderType type)
 {
 #if !defined(__ANDROID__)
     m_id = glCreateShader(getGLCode(m_type));
-    glCheckError();
     glsl_include::ShaderLoader loader = glsl_include::ShaderLoader("#include");
     std::string code = loader.load_shader(code_path);
 #else
@@ -817,11 +812,8 @@ static void logCodeWithLineNumbers(const std::string& source_code)
 bool Shader2::compile(const std::string &source_code)
 {
     const char *shader_code = source_code.data();
-    glCheckError();
     glShaderSource(m_id, 1, &shader_code, NULL);
-    glCheckError();
     glCompileShader(m_id);
-    glCheckError();
 
     // print compile errors if any
     GLint success;
@@ -846,12 +838,10 @@ bool Shader2::compile(const std::string &source_code)
 ShaderProgram::ShaderProgram()
 {
     m_id = glCreateProgram();
-    glCheckError();
 }
 ShaderProgram::~ShaderProgram()
 {
     glDeleteProgram(m_id);
-    glCheckError();
 }
 ShaderProgram::ShaderProgram(ShaderProgram &&other)
 {
@@ -901,7 +891,6 @@ void ShaderProgram::pushShaderCode(const std::string &shader_code,
         return;
     }
     glAttachShader(m_id, shader.getId());
-    glCheckError();
 }
 
 void ShaderProgram::linkShaders()
@@ -912,7 +901,6 @@ void ShaderProgram::linkShaders()
     }
 
     glLinkProgram(m_id);
-    glCheckError();
     std::string info_log;
     info_log.resize(512);
     GLint success;
@@ -935,7 +923,6 @@ void ShaderProgram::linkShaders()
     {
         uniform.location = glGetUniformLocation(m_id, key.c_str());
     }
-    glCheckError();
 }
 
 void ShaderProgram::use()
@@ -943,7 +930,6 @@ void ShaderProgram::use()
     if (m_linked)
     {
         glUseProgram(m_id);
-        glCheckError();
         updateUniforms();
     }
     else

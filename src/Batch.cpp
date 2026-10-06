@@ -90,12 +90,12 @@ void InstancedBatch::flush(std::size_t begin, std::size_t end, RenderContext con
     assert(context.p_shader || context.p_shader_program);
     if (context.p_shader)
     {
-        context.p_shader->setUniform("u_view_projection", getMatrix(context.view));
+        context.p_shader->setUniform("u_view_projection", *context.view_mat);
         context.p_shader->use();
     }
     else
     {
-        context.p_shader_program->setUniform("u_view_projection", getMatrix(context.view));
+        context.p_shader_program->setUniform("u_view_projection", *context.view_mat);
         context.p_shader_program->use();
     }
     glCheckError();
@@ -197,12 +197,12 @@ void VertexBatch::flush(std::size_t begin, std::size_t end, RenderContext contex
     assert(context.p_shader || context.p_shader_program);
     if (context.p_shader)
     {
-        context.p_shader->setUniform("u_view_projection", getMatrix(context.view));
+        context.p_shader->setUniform("u_view_projection", *context.view_mat);
         context.p_shader->use();            
     }
     else
     {
-        context.p_shader_program->setUniform("u_view_projection", getMatrix(context.view));
+        context.p_shader_program->setUniform("u_view_projection", *context.view_mat);
         context.p_shader_program->use();
     }
 
@@ -386,7 +386,7 @@ InstancedBatch::InstancedBatch(std::vector<std::byte> vertex_data, VAOId layout)
     initVertexArrayObject(layout);
 }
 
-void BatchRegistry::renderAll(View &view)
+void BatchRegistry::renderAll(const glm::mat4& view_mat)
 {
     // for (auto &batch_holder : m_batches)
     // {
@@ -422,7 +422,7 @@ void BatchRegistry::renderAll(View &view)
             }
             batch->sortByDepth();
             batches.emplace_back(batch.get(),
-                                 RenderContext{.view = view,
+                                 RenderContext{.view_mat= &view_mat,
                                                .p_shader = config.p_shader,
                                                .p_shader_program = config.p_shader_program,
                                                .tex_ids = config.texture_ids});
@@ -468,6 +468,5 @@ void BatchRegistry::renderAll(View &view)
 
     flush_count++;
     auto &[current_batch, context] = batches.at(current_batch_id);
-    current_batch->flush(lowest_id,
-                         context);
+    current_batch->flush(lowest_id, context);
 }

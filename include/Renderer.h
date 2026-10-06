@@ -11,6 +11,7 @@
 #include "BlendParams.h"
 #include "Sprite.h"
 #include "Drawable.h"
+#include <glm/fwd.hpp>
 
 class Text;
 class Texture;
@@ -49,7 +50,7 @@ public:
 
     template <class DrawableT>
     void drawBatched(DrawableT &drawable, TextureArray textures);
-    
+
     template <class DrawableT>
     void drawBatched(DrawableT &drawable);
 
@@ -59,7 +60,9 @@ public:
     void registerDrawable(ShaderProgram &default_shader);
 
     void drawAll();
+    void drawAll(const glm::mat4 &view_mat);
     void drawAllInto(RenderTarget &target);
+    void drawAllInto(RenderTarget &target, const glm::mat4 &view_mat);
     void resetBatches();
 
     utils::Vector2i getTargetSize() const;

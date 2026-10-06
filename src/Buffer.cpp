@@ -40,7 +40,6 @@ void GlBuffer::initialize(GlBufferType type, std::size_t max_size)
     glCreateBuffers(1, &m_handle);
     glBindBuffer(gl_type, m_handle);
     glBufferData(gl_type, m_size, nullptr, GL_STREAM_DRAW);
-    glCheckError();
     glBindBuffer(gl_type, 0);
 }
 
@@ -49,9 +48,9 @@ void GlBuffer::setData(std::size_t bytes_size, const void *data, std::size_t off
     GLint gl_type = getGlCode(m_type);
 
     assert(offset + bytes_size <= m_size);
-    glBindBufferBase(gl_type, m_binding, m_handle);
-    glBufferSubData(gl_type, offset, bytes_size, data);
-    glCheckError();
+    // glBindBuffer(gl_type, m_handle);
+    glNamedBufferSubData(m_handle, offset, bytes_size, data);
+    // glBindBuffer(gl_type, 0);
 }
 
 void GlBuffer::bind(GLuint binding)
@@ -82,8 +81,14 @@ GLuint GlBuffer::getHandle() const
     return m_handle;
 }
 
+std::size_t GlBuffer::size() const
+{
+    return m_size;
+}
+
 void swapBuffers(GlBuffer &b1, GlBuffer &b2)
 {
     std::swap(b1.m_handle, b2.m_handle);
     std::swap(b1.m_binding, b2.m_binding);
 }
+

@@ -21,9 +21,7 @@ FrameBuffer::FrameBuffer(int width, int height, TextureOptions options, int samp
 {
     glGenFramebuffers(1, &m_target_handle);
     glBindFramebuffer(GL_FRAMEBUFFER, m_target_handle);
-    glCheckError();
     glViewport(0, 0, width, height);
-    glCheckError();
 
     m_texture = std::make_shared<Texture>();
     m_texture->create(width, height, m_options);

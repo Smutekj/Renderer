@@ -228,7 +228,6 @@ void Texture::initialize(TextureOptions options)
 
     glGenTextures(1, &m_texture_handle);
     glBindTexture(GL_TEXTURE_2D, m_texture_handle);
-    glCheckError();
 
     // Set filtering
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, getGLCode(options.wrap_x));

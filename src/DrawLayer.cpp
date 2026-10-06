@@ -247,6 +247,7 @@ void LayersHolder::setView(const std::string &layer_id, View new_view)
 
 void LayersHolder::drawInto(Renderer &target)
 {
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, sizeof("Draw Layers"), "Draw Layers");
     for (auto &[depth, layer] : m_layers)
     {
         if (layer->isActive())
@@ -254,6 +255,7 @@ void LayersHolder::drawInto(Renderer &target)
             layer->draw(target);
         }
     }
+    glPopDebugGroup();
 }
 
 void LayersHolder::resize(int w, int h)
