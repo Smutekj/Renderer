@@ -12,6 +12,7 @@
 static bool replace(std::string &str, const std::string &from, const std::string &to);
 static std::string trim(const std::string &input);
 static UniformType extractValue(const std::string &type_string, const std::string &initial_value);
+static std::vector<std::string> splitToLines(const std::string& text);
 
 //! \param location location in the shader (returned by glGetUniformLocation)
 //! \param value    value of the uniform (the gl call is determined by the value type)
@@ -110,7 +111,7 @@ static std::istringstream loadFileToStream(const std::string &path)
 //! \param filename
 static void extractUniformNamesFromCode(VariablesData &shader_data, const std::string &code)
 {
-    auto lines = separateLine(code, '\n');
+    auto lines = splitToLines(code);
     for (auto &line : lines)
     {
         auto split_line = separateLine(line, ' ');
@@ -148,8 +149,8 @@ static void extractUniformNamesFromCode(VariablesData &shader_data, const std::s
 //! \returns new string with reduced code
 static std::string removeInitialValues(const std::string &code)
 {
+    auto lines = splitToLines(code);
     std::string new_code;
-    auto lines = separateLine(code, '\n');
     for (auto &line : lines)
     {
         auto equal_sign_pos = line.find("=");
@@ -614,19 +615,31 @@ const std::string &Shader::getVertexPath()
 //     }
 // }
 
+std::vector<std::string> splitToLines(const std::string& text)
+{
+    std::vector<std::string> lines; 
+    std::string line;
+    std::istringstream stream{text};
+    while(std::getline(stream, line))
+    {
+        lines.push_back(line);
+    }
+    return lines;
+}
+
 //! \brief some utility functions
 //! \returns a vector of strings obtained from line
 std::vector<std::string> separateLine(std::string line, char delimiter)
 {
     std::vector<std::string> result;
-    size_t start = 0;
-    size_t end = 0;
+    size_t start = 0u;
+    size_t end = 0u;
 
-    while ((start = line.find_first_not_of(delimiter, end)) != std::string::npos)
-    {
+    do{
         end = line.find(delimiter, start);
         result.push_back(line.substr(start, end - start));
-    }
+    } while ((start = line.find_first_not_of(delimiter, end)) != std::string::npos);
+
     return result;
 }
 
@@ -799,7 +812,7 @@ std::string getShaderTypeName(ShaderType type)
 
 static void logCodeWithLineNumbers(const std::string& source_code)
 {
-    auto lines = separateLine(source_code, '\n');
+    auto lines = splitToLines(source_code);
     std::string code_with_line_numbers;
     code_with_line_numbers.reserve(source_code.size() + lines.size());
     for(int line_number = 0; line_number < lines.size(); ++line_number)
@@ -826,8 +839,8 @@ bool Shader2::compile(const std::string &source_code)
         log_info_text.resize(log_length + 1);
 
         glGetShaderInfoLog(m_id, log_length, NULL, log_info_text.data());
-        logCodeWithLineNumbers(shader_code);
         LOGE("ERROR IN COMPILATION OF SHADER TYPE: %s\n %s", getShaderTypeName(m_type).c_str(), log_info_text.c_str());
+        // logCodeWithLineNumbers(shader_code);
         return false;
     };
 
@@ -932,10 +945,6 @@ void ShaderProgram::use()
         glUseProgram(m_id);
         updateUniforms();
     }
-    else
-    {
-        LOGW("WARNING: Trying to use an unlinked shader!");
-    }
 }
 
 bool ShaderProgram::isValid() const
@@ -1035,7 +1044,6 @@ void ShaderProgramHolder::insertShader(const std::string &id,
     if (!program.isValid())
     {
         LOGE("Failed to add Shader %s!", id.c_str());
-        return;
     }
 
     m_shader_data.push_back(data);
@@ -1077,7 +1085,7 @@ void ShaderProgramHolder::refresh()
                 auto path = std::get<std::filesystem::path>(shader_data.representation);
 
                 auto new_last_write_time = std::filesystem::last_write_time(path);
-                if (new_last_write_time > shader_data.last_write_time)
+                // if (new_last_write_time > shader_data.last_write_time)
                 {
                     reloadShader(m_shaders.at(i), m_shader_data[i]);
                     shader_data.last_write_time = new_last_write_time;

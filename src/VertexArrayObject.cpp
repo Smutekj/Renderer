@@ -9,8 +9,7 @@ VAOId makeVertexArrayVAO()
         makeAttribute(i.pos),
         makeAttribute(i.color),
         makeAttribute(i.tex_coord),
-        makeAttribute(i.depth)
-    };
+        makeAttribute(i.depth)};
 
     layout.vertex_size = sizeof(Vertex);
     layout.instance_size = 0;
@@ -64,8 +63,7 @@ VAOId makeTextVAO()
         makeAttribute(i.glow_color),
         makeAttribute(i.char_code),
         makeAttribute(i.start_time),
-        makeAttribute(i.depth)
-        };
+        makeAttribute(i.depth)};
 
     layout.vertex_attirbutes = {
         makeAttribute(utils::Vector2f{}),
@@ -79,4 +77,90 @@ VAOId makeTextVAO()
     layout.max_instance_count = 40000;
 
     return layout;
+}
+
+VertexArrayObject::~VertexArrayObject()
+{
+    if (m_vao_handle != 0u)
+    {
+        glDeleteVertexArrays(1, &m_vao_handle);
+    }
+}
+
+void VertexArrayObject::init(VAOId layout,
+                             GLuint vertex_buffer_offset,
+                             GLuint vertex_buffer_handle,
+                             GLuint instance_buffer_offset,
+                             GLuint instance_buffer_handle)
+{
+    glCreateVertexArrays(1, &m_vao_handle);
+    glBindVertexArray(m_vao_handle);
+
+    glBindVertexBuffer(0, vertex_buffer_handle, vertex_buffer_offset, layout.vertex_size);
+
+    std::size_t offset = 0;
+    std::size_t attrib_id = 0;
+    for (auto attrib : layout.vertex_attirbutes)
+    {
+        glEnableVertexAttribArray(attrib_id);
+
+        glVertexAttribFormat(attrib_id,
+                             attrib.count,
+                             attrib.type_id,
+                             attrib.is_normalized,
+                             static_cast<GLuint>(offset));
+
+        glVertexAttribBinding(attrib_id, 0);
+        attrib_id++;
+        offset += attrib.size;
+    }
+    glVertexBindingDivisor(0, 0);
+    glCheckError();
+
+    //! instance buffer is created only when we use instanced rendering
+    if (layout.instanced_attributes.empty())
+    {
+        glBindVertexArray(0);
+        return;
+    }
+
+    glBindVertexBuffer(1, instance_buffer_handle, instance_buffer_offset, layout.instance_size);
+    offset = 0;
+
+    for (auto attrib : layout.instanced_attributes)
+    {
+        glEnableVertexAttribArray(attrib_id);
+
+        if (attrib.type_id == GL_INT || attrib.type_id == GL_UNSIGNED_INT)
+        {
+            glVertexAttribIFormat(attrib_id,
+                                  attrib.count,
+                                  attrib.type_id,
+                                  static_cast<GLuint>(offset));
+        }
+        else
+        {
+            glVertexAttribFormat(attrib_id,
+                                 attrib.count,
+                                 attrib.type_id,
+                                 attrib.is_normalized,
+                                 static_cast<GLuint>(offset));
+        }
+
+        glVertexAttribBinding(attrib_id, 1);
+
+        offset += attrib.size;
+        attrib_id++;
+    }
+    glVertexBindingDivisor(1, 1);
+
+    glCheckError();
+
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+}
+
+void VertexArrayObject::bind() const
+{
+    glBindVertexArray(m_vao_handle);
 }

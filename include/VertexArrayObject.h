@@ -7,7 +7,7 @@
 
 #include <vector>
 
-//! \struct SpriteInstance 
+//! \struct SpriteInstance
 //! \brief contains data that gets into sprite shaders as attributes
 struct SpriteInstance
 {
@@ -38,7 +38,7 @@ struct TextInstance
 struct AttributeId
 {
     GLuint type_id;
-    std::size_t count; //!< number of components 
+    std::size_t count; //!< number of components
     std::size_t size;  //!< size on CPU in bytes
     bool is_normalized = false;
 
@@ -100,7 +100,6 @@ inline AttributeId makeAttribute()
     return {};
 };
 
-
 template <class T>
 inline AttributeId makeAttribute(T var)
 {
@@ -135,4 +134,20 @@ VAOId makeVertexArrayVAO();
 VAOId makeSpriteVAO();
 VAOId makeTextVAO();
 
+class VertexArrayObject
+{
 
+public:
+    ~VertexArrayObject();
+
+    void init(VAOId layout,
+              GLuint vertex_buffer_offset,
+              GLuint vertex_buffer_handle,
+              GLuint instance_buffer_offset,
+              GLuint instance_buffer_handle);
+
+        void bind() const;
+
+private:
+    GLuint m_vao_handle = 0u;
+};

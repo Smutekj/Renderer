@@ -260,3 +260,4 @@ private:
     std::vector<BatchConfigs> m_batch_configs;
     std::vector<BatchMaker> m_batch_makers;
 };
+

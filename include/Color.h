@@ -7,6 +7,7 @@ struct Color
 {
     Color() = default;
     explicit Color(const ColorByte &col);
+    explicit Color(float grey);
     Color(float r, float g, float b, float a = 1.);
 
     Color operator+(const Color &other) const;

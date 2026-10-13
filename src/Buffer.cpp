@@ -66,6 +66,13 @@ void GlBuffer::bind()
     m_binding = 0;
 }
 
+void GlBuffer::bind(GlBufferType type)
+{
+    glBindBuffer(getGlCode(type), m_handle);
+    glCheckError();
+    m_binding = 0;
+}
+
 void GlBuffer::bind(GlBufferType type, GLuint binding)
 {
     glBindBufferBase(getGlCode(type), binding, m_handle);

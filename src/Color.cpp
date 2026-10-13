@@ -4,6 +4,10 @@ Color::Color(float r, float g, float b, float a)
     : r(r), g(g), b(b), a(a)
 {
 }
+Color::Color(float grey)
+    : r(grey), g(grey), b(grey), a(grey)
+{
+}
 
 Color::Color(const ColorByte &col)
     : r(static_cast<float>(col.r / 255.f)),

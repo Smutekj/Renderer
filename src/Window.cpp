@@ -42,11 +42,11 @@ Window::Window(int width, int height)
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
 
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    // SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
 
     m_gl_context = SDL_GL_CreateContext(m_handle);
-    if (SDL_GL_SetSwapInterval(0) == -1)
+    if (SDL_GL_SetSwapInterval(1) == -1)
     {
         LOGI("VSYNC not supported!");
     }

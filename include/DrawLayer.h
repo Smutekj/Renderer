@@ -23,7 +23,7 @@ public:
     
     bool isActive() const;
 
-    void draw(Renderer &window_rend);
+    void draw(Renderer &window_rend, const glm::mat4& view_mat);
 
     void drawDirectly(Renderer &canvas);
     
@@ -85,6 +85,7 @@ struct LayersHolder
     void activate(const std::string &name);
     bool isActive(const std::string &name);
 
+    void drawInto(Renderer &target, const glm::mat4& view_mat);
     void drawInto(Renderer &target);
 
 public:

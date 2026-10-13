@@ -4,6 +4,7 @@
 #include "Sprite.h"
 #include "PostEffects.h"
 #include "CommonShaders.inl"
+#include "ViewMatrix.h"
 
 DrawLayer::DrawLayer(int width, int height) : m_pixels(width, height),
                                               m_canvas(m_pixels),
@@ -49,47 +50,46 @@ bool DrawLayer::isActive() const
 
 PostEffect *DrawLayer::getEffect(std::size_t id)
 {
-    if(id >= m_effects.size())
+    if (id >= m_effects.size())
     {
         return nullptr;
     }
     return m_effects.at(id).get();
 }
 
-void DrawLayer::draw(Renderer &window_rend)
+void DrawLayer::draw(Renderer &window_rend, const glm::mat4 &view_mat)
 {
     int n_effects = m_effects.size();
     if (n_effects >= 2)
     {
-        assert(n_effects % 2 != 1); //! not working with odd number of effects!
-        m_tmp_canvas1.clear({0, 0, 0, 0});
-        m_effects.at(0)->process(m_pixels.getTexture(), m_tmp_canvas1);
-        for (int i = 1; i < n_effects - 1; ++i)
-        {
-            auto &source = i % 2 == 1 ? m_tmp_pixels1.getTexture() : m_tmp_pixels2.getTexture();
-            auto &target = i % 2 == 1 ? m_tmp_canvas2 : m_tmp_canvas1;
-            m_effects.at(i)->process(source, target);
-        }
+        assert(false);
+        // assert(n_effects % 2 != 1); //! not working with odd number of effects!
+        // m_tmp_canvas1.clear({0, 0, 0, 0});
+        // m_effects.at(0)->process(m_pixels.getTexture(), m_tmp_canvas1);
+        // for (int i = 1; i < n_effects - 1; ++i)
+        // {
+        //     auto &source = i % 2 == 1 ? m_tmp_pixels1.getTexture() : m_tmp_pixels2.getTexture();
+        //     auto &target = i % 2 == 1 ? m_tmp_canvas2 : m_tmp_canvas1;
+        //     m_effects.at(i)->process(source, target);
+        // }
 
-        auto &source = n_effects % 2 == 0 ? m_tmp_pixels1.getTexture() : m_tmp_pixels2.getTexture();
-        m_effects.at(n_effects - 1)->process(source, window_rend);
+        // auto &source = n_effects % 2 == 0 ? m_tmp_pixels1.getTexture() : m_tmp_pixels2.getTexture();
+        // m_effects.at(n_effects - 1)->process(source, window_rend);
     }
     else if (n_effects == 1)
     {
-        m_canvas.drawAll();
+        m_canvas.drawAll(view_mat);
         m_effects.at(0)->process(m_pixels.getTexture(), window_rend);
     }
     else if (n_effects == 0)
     {
-        m_canvas.drawAllInto(window_rend.getTarget());
+        m_canvas.drawAllInto(window_rend.getTarget(), view_mat);
     }
 }
 
 void DrawLayer::drawDirectly(Renderer &target)
 {
-    static Shader s_full_pass(
-        std::string{vertex_sprite_code_direct},
-        std::string{fragment_fullpass_texture_code});
+    static Shader s_full_pass(std::string{vertex_sprite_code_direct}, std::string{fragment_fullpass_texture_code});
     Rectf viewport = target.m_viewport;
     Vec2 target_size = target.getTargetSize();
     glViewport(viewport.pos_x * target_size.x,
@@ -247,12 +247,16 @@ void LayersHolder::setView(const std::string &layer_id, View new_view)
 
 void LayersHolder::drawInto(Renderer &target)
 {
+    drawInto(target, getMatrix(target.m_view));    
+}
+void LayersHolder::drawInto(Renderer &target, const glm::mat4 &view_mat)
+{
     glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, sizeof("Draw Layers"), "Draw Layers");
     for (auto &[depth, layer] : m_layers)
     {
         if (layer->isActive())
         {
-            layer->draw(target);
+            layer->draw(target, view_mat);
         }
     }
     glPopDebugGroup();

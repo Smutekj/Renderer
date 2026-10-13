@@ -27,6 +27,7 @@ public:
 
     void bind(GLuint binding);
     void bind(GlBufferType type, GLuint binding);
+    void bind(GlBufferType type);
     void bind();
     void unbind();
     
