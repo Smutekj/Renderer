@@ -109,7 +109,7 @@ struct SpriteDrawable : public Drawable<SpriteDrawable>
     Vec2 scale = {1, 1};
     float angle = 0;
     Vec2 tex_coords = {0, 0};
-    Vec2 tex_size = {0, 0};
+    Vec2 tex_size = {1, 1};
     Color color = {1, 1, 1, 1};
     float depth = -std::numeric_limits<float>::infinity();
 };

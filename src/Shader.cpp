@@ -12,7 +12,7 @@
 static bool replace(std::string &str, const std::string &from, const std::string &to);
 static std::string trim(const std::string &input);
 static UniformType extractValue(const std::string &type_string, const std::string &initial_value);
-static std::vector<std::string> splitToLines(const std::string& text);
+static std::vector<std::string> splitToLines(const std::string &text);
 
 //! \param location location in the shader (returned by glGetUniformLocation)
 //! \param value    value of the uniform (the gl call is determined by the value type)
@@ -121,7 +121,7 @@ static void extractUniformNamesFromCode(VariablesData &shader_data, const std::s
         } //! try only lines that have some words on them
         if (split_line[0] == "uniform")
         {
-            if (split_line[1] == "sampler2D") //! skip textures, we do them separately
+            if (split_line[1] == "sampler2D" || split_line[1] == "sampler2DShadow") //! skip textures, we do them separately
             {
                 continue;
             }
@@ -183,9 +183,10 @@ void static extractTextureNamesFromCode(VariablesData &shader_data, const std::s
         {
             continue;
         } //! try only lines that have some words on them
-        if (split_line[0] == "uniform" && split_line[1] == "sampler2D")
+        bool is_uniform = split_line[0] == "uniform";
+        bool is_texture = split_line[1] == "sampler2D" || split_line[1] == "sampler2DShadow";
+        if (is_uniform && is_texture)
         {
-
             std::string texture_var_name = split_line[2];
 
             //! remove ; at the end
@@ -222,7 +223,7 @@ void extractUniformNames(VariablesData &shader_data, const std::string &filename
         } //! try only lines that have some words on them
         if (split_line[0] == "uniform")
         {
-            if (split_line[1] == "sampler2D")
+            if (split_line[1] == "sampler2D" || split_line[1] == "sampler2DShadow")
             {
                 continue;
             }
@@ -265,9 +266,10 @@ void extractUniformNames(VariablesData &shader_data, const std::string &filename
         {
             continue;
         }
-        if (split_line[0] == "uniform" && split_line[1] == "sampler2D")
+        bool is_uniform = split_line[0] == "uniform";
+        bool is_texture = split_line[1] == "sampler2D" || split_line[1] == "sampler2DShadow";
+        if (is_uniform && is_texture)
         {
-
             std::string texture_var_name = split_line[2];
 
             //! remove ; at the end
@@ -615,12 +617,12 @@ const std::string &Shader::getVertexPath()
 //     }
 // }
 
-std::vector<std::string> splitToLines(const std::string& text)
+std::vector<std::string> splitToLines(const std::string &text)
 {
-    std::vector<std::string> lines; 
+    std::vector<std::string> lines;
     std::string line;
     std::istringstream stream{text};
-    while(std::getline(stream, line))
+    while (std::getline(stream, line))
     {
         lines.push_back(line);
     }
@@ -635,7 +637,8 @@ std::vector<std::string> separateLine(std::string line, char delimiter)
     size_t start = 0u;
     size_t end = 0u;
 
-    do{
+    do
+    {
         end = line.find(delimiter, start);
         result.push_back(line.substr(start, end - start));
     } while ((start = line.find_first_not_of(delimiter, end)) != std::string::npos);
@@ -810,14 +813,14 @@ std::string getShaderTypeName(ShaderType type)
     return "";
 }
 
-static void logCodeWithLineNumbers(const std::string& source_code)
+static void logCodeWithLineNumbers(const std::string &source_code)
 {
     auto lines = splitToLines(source_code);
     std::string code_with_line_numbers;
     code_with_line_numbers.reserve(source_code.size() + lines.size());
-    for(int line_number = 0; line_number < lines.size(); ++line_number)
+    for (int line_number = 0; line_number < lines.size(); ++line_number)
     {
-        code_with_line_numbers += std::to_string(line_number+1) + " " + lines[line_number] + "\n";
+        code_with_line_numbers += std::to_string(line_number + 1) + " " + lines[line_number] + "\n";
     }
     LOGI("Code:\n%s", code_with_line_numbers.c_str());
 }
@@ -971,6 +974,7 @@ void ShaderProgram::setUniform(const std::string &uniform_name, UniformType valu
 
 void ShaderProgram::updateUniforms()
 {
+    glCheckError();
     for (auto &it : m_uniforms.uniforms)
     {
         const std::string &key = it.first;

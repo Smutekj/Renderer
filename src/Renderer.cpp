@@ -570,6 +570,14 @@ void Renderer::drawVertices(const std::vector<Vertex> &verts,
     m_batches.pushVertices(verts, config);
 }
 
+void Renderer::drawVertices(const std::vector<Vertex> &verts,
+                            ShaderProgram &shader,
+                            TextureArray texture_ids)
+{
+    BatchConfig config(texture_ids, &shader);
+    m_batches.pushVertices(verts, config);
+}
+
 //! \brief sets base directory used for finding shader files
 //! \param directory
 //! \returns true if directory exists, otherwise returns false

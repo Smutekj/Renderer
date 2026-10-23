@@ -25,6 +25,7 @@ float RenderTarget::getAspect() const
 void RenderTarget::bind()
 {
     glBindFramebuffer(GL_FRAMEBUFFER, m_target_handle);
+    glViewport(0,0, m_target_size.x, m_target_size.y);
 }
 
 //! \brief clears the target Color and Depth buffers

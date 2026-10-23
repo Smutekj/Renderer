@@ -79,6 +79,10 @@ GLint getGLCode(TextureFormat p) {
             return GL_RGBA16F;
         case (pm::RGBA32F):
             return GL_RGBA32F;
+        case (pm::Depth24):
+            return GL_DEPTH_COMPONENT24;
+        case (pm::Depth):
+            return GL_DEPTH_COMPONENT;
     }
     return 0;
 }

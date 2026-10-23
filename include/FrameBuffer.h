@@ -18,6 +18,7 @@ class FrameBuffer : public RenderTarget
 public:
     FrameBuffer();
     FrameBuffer(int width, int height, TextureOptions options = {}, int sample_count = 1);
+    FrameBuffer(int width, int height, TextureOptions options, int sample_count, bool depth);
     explicit FrameBuffer(std::shared_ptr<Texture> p_texture);
 
     ~FrameBuffer();
@@ -40,7 +41,7 @@ private:
 
 //! \struct Image
 //! \brief  holds texture data on the CPU
-//!  probably useful for saving images to disk and graphics debugging
+//! \brief for saving images to disk and graphics debugging
 template <class PixelType>
 struct Image
 {

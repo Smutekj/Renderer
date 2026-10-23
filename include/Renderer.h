@@ -38,8 +38,8 @@ public:
     void drawCricleBatched(Vec2 center, float radius, Color color, int n_verts = 32);
     void drawPartialCircle(Vec2 center, float radius, float angle_start, float angle_end, Color color, int n_verts = 32);
     void drawEllipseBatched(Vec2 center, float angle, const utils::Vector2f &scale, Color color, int n_verts = 51, std::string shader_id = "VertexArrayDefault");
-    void drawVertices(const std::vector<Vertex> &verts,
-                      const std::string &shader_id = "VertexArrayDefault", std::shared_ptr<Texture> p_texture = nullptr);
+    void drawVertices(const std::vector<Vertex> &verts, const std::string &shader_id = "VertexArrayDefault", std::shared_ptr<Texture> p_texture = nullptr);
+    void drawVertices(const std::vector<Vertex> &verts, ShaderProgram &shader, TextureArray texture_ids = TextureArray{});
     void drawVertices(const std::vector<Vertex> &verts, Shader &shader, TextureArray texture_ids);
 
     template <class DrawableT>

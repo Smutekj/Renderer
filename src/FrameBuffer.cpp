@@ -8,12 +8,13 @@
 
 FrameBuffer::FrameBuffer()
 {
-    glGenFramebuffers(1, &m_target_handle);
-    glCheckError();
 }
 FrameBuffer::~FrameBuffer()
 {
-    glDeleteFramebuffers(1, &m_target_handle);
+    if(m_target_handle)
+    {
+        glDeleteFramebuffers(1, &m_target_handle);
+    }
 }
 
 FrameBuffer::FrameBuffer(int width, int height, TextureOptions options, int sample_count)
@@ -27,8 +28,7 @@ FrameBuffer::FrameBuffer(int width, int height, TextureOptions options, int samp
     m_texture->create(width, height, m_options);
     m_texture->bind();
 
-    // glFramebufferTexture2DMultisampleEXT(GL_FRAMEBUFFER,
-    //                                      GL_COLOR_ATTACHMENT0,
+    // glFramebufferTexture2DMultisampleEXT(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
     //                                      GL_TEXTURE_2D,
     //                                      m_texture->getHandle(),
     //                                      0, 1);
@@ -47,6 +47,31 @@ FrameBuffer::FrameBuffer(int width, int height, TextureOptions options, int samp
 
     glFramebufferTexture2D(GL_FRAMEBUFFER,
                            GL_COLOR_ATTACHMENT0,
+                           GL_TEXTURE_2D,
+                           m_texture->getHandle(),
+                           0);
+
+    glCheckError();
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    {
+        throw std::runtime_error("FRAMEBUFFER NOT COMPLETE!");
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+FrameBuffer::FrameBuffer(int width, int height, TextureOptions options, int sample_count, bool depth)
+    : RenderTarget(width, height), m_options(options), m_msaa_textures(sample_count)
+{
+    glGenFramebuffers(1, &m_target_handle);
+    glBindFramebuffer(GL_FRAMEBUFFER, m_target_handle);
+    glViewport(0, 0, width, height);
+
+    m_texture = std::make_shared<Texture>();
+    m_texture->create(width, height, m_options);
+    m_texture->bind();
+
+    glFramebufferTexture2D(GL_FRAMEBUFFER,
+                           depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0,
                            GL_TEXTURE_2D,
                            m_texture->getHandle(),
                            0);
@@ -111,6 +136,10 @@ void FrameBuffer::resize(int w, int h)
 
     m_target_size = utils::Vector2i{m_texture->getSize()};
 
+    if(m_target_handle == 0)
+    {
+        glGenFramebuffers(1, &m_target_handle);
+    }
     glBindFramebuffer(GL_FRAMEBUFFER, m_target_handle);
     // glFramebufferTexture2DMultisampleEXT(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture->getHandle(), 0, 1);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_texture->getHandle(), 0);

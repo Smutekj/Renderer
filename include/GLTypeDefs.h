@@ -73,6 +73,8 @@ enum class TextureFormat
     R11G11B10F,
     RGBA16F,
     RGBA32F,
+    Depth24,
+    Depth,
 };
 GLint getGLCode(TextureFormat p);
 

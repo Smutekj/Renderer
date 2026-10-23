@@ -33,11 +33,14 @@ GlBuffer::~GlBuffer()
 
 void GlBuffer::initialize(GlBufferType type, std::size_t max_size)
 {
+    if (m_handle == 0)
+    {
+        glCreateBuffers(1, &m_handle);
+    }
     m_size = max_size;
     m_type = type;
 
     GLint gl_type = getGlCode(type);
-    glCreateBuffers(1, &m_handle);
     glBindBuffer(gl_type, m_handle);
     glBufferData(gl_type, m_size, nullptr, GL_STREAM_DRAW);
     glBindBuffer(gl_type, 0);
@@ -98,4 +101,3 @@ void swapBuffers(GlBuffer &b1, GlBuffer &b2)
     std::swap(b1.m_handle, b2.m_handle);
     std::swap(b1.m_binding, b2.m_binding);
 }
-

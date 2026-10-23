@@ -81,6 +81,10 @@ inline AttributeId makeAttribute()
     {
         return {.type_id = GL_INT, .count = 1, .size = sizeof(T), .is_normalized = false};
     }
+    else if constexpr (std::is_same_v<T, uint32_t>)
+    {
+        return {.type_id = GL_UNSIGNED_INT, .count = 1, .size = sizeof(T), .is_normalized = false};
+    }
     else if constexpr (std::is_same_v<T, ColorByte>)
     {
         return {.type_id = GL_UNSIGNED_BYTE, .count = 4, .size = sizeof(T), .is_normalized = true};
