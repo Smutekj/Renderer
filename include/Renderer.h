@@ -151,6 +151,9 @@ void Renderer::drawBatched(DrawableT &drawable, TextureArray textures, ShaderPro
     m_batches.pushDrawable(drawable.getInstance(), config);
 }
 
+template <>
+void Renderer::drawBatched<RectangleSimple>(RectangleSimple &rect, TextureArray textures, ShaderProgram *p_shader_program);
+
 template <class DrawableT>
 void Renderer::registerDrawable()
 {

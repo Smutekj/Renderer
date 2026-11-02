@@ -884,7 +884,7 @@ void ShaderProgram::pushShader(const std::filesystem::path &shader_code_path,
 
 #if !defined(__ANDROID__)
     glsl_include::ShaderLoader loader = glsl_include::ShaderLoader("#include", include_dirs);
-    std::string shader_code = loader.load_shader(shader_code_path);
+    std::string shader_code = loader.load_shader(shader_code_path.string());
 #else
     std::string shader_code = loadFileToString(shader_code_path);
 #endif

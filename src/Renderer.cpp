@@ -458,6 +458,28 @@ void Renderer::drawRectangle(RectangleSimple &rect,
     m_batches.pushVertices(verts.data(), verts.size(), config);
 }
 
+template <>
+void Renderer::drawBatched<RectangleSimple>(RectangleSimple &rect, TextureArray textures, ShaderProgram *p_shader_program)
+{
+    BatchConfig config(textures, p_shader_program);
+
+    std::array<Vertex, 6> verts;
+    verts[0] = {{-1.f / 2.f, -1.f / 2.f}, rect.m_color, {0.f, 0.f}, rect.depth};
+    verts[1] = {{+1.f / 2.f, -1.f / 2.f}, rect.m_color, {1.f, 0.f}, rect.depth};
+    verts[2] = {{+1.f / 2.f, +1.f / 2.f}, rect.m_color, {1.f, 1.f}, rect.depth};
+    verts[3] = {{-1.f / 2.f, +1.f / 2.f}, rect.m_color, {0.f, 1.f}, rect.depth};
+    verts[4] = {{-1.f / 2.f, -1.f / 2.f}, rect.m_color, {0.f, 0.f}, rect.depth};
+    verts[5] = {{+1.f / 2.f, +1.f / 2.f}, rect.m_color, {1.f, 1.f}, rect.depth};
+
+    //! set color and transform positions
+    for (auto &v : verts)
+    {
+        rect.transform(v.pos);
+    }
+
+    m_batches.pushVertices(verts.data(), verts.size(), config);
+}
+
 //! \brief draws a circle centered at: \p center with a radius of \p radius
 //! \param center
 //! \param radius
