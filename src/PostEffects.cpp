@@ -95,8 +95,6 @@ BloomPhysical::BloomPhysical(int width, int height, TextureOptions tex_options, 
 
 void BloomPhysical::initMips(int width, int height, TextureOptions options)
 {
-    m_brightness_pass.setUniform("u_brightness_theshold", brightness_threshold);
-
     m_mips.clear();
     m_mips.reserve(m_mip_count); //! THIS IS IMPORTANT, OTHERWISE YOU INVALIDATE PREVIOUS MIPS  WHEN PUSHING BACK.
     for (int i = 0; i < m_mip_count; ++i)
@@ -109,7 +107,6 @@ void BloomPhysical::initMips(int width, int height, TextureOptions options)
 void BloomPhysical::resizeImpl(int w, int h)
 {
     m_bright_pixels.resize(w, h);
-    m_mips.clear();
     initMips(w, h, m_tex_options);
 }
 
@@ -124,8 +121,8 @@ void BloomPhysical::process(Texture &source, Renderer &target)
         mip.pixels.clear({0, 0, 0, 0});
     }
     m_bright_pixels.clear({0, 0, 0, 0});
-    m_brightness_pass.setUniform("u_src_resolution",
-                                 glm::vec2(source.getSize().x, source.getSize().y));
+    m_brightness_pass.setUniform("u_brightness_threshold", brightness_threshold);
+    m_brightness_pass.setUniform("u_src_resolution", glm::vec2(source.getSize().x, source.getSize().y));
     m_screen_sprite.draw(m_bright_pixels, m_brightness_pass, source);
 
     Texture *prev_texture = &m_bright_pixels.getTexture();
@@ -134,8 +131,7 @@ void BloomPhysical::process(Texture &source, Renderer &target)
     for (std::size_t mip_id = 0; mip_id < m_mips.size(); ++mip_id)
     {
         TexMip &mip = m_mips.at(mip_id);
-        m_downsample_pass.setUniform("u_src_resolution",
-                                     glm::vec2(mip.getWidth(), mip.getHeight()));
+        m_downsample_pass.setUniform("u_src_resolution", glm::vec2(prev_texture->getSize().x, prev_texture->getSize().y));
         m_screen_sprite.draw(mip.pixels, m_downsample_pass, *prev_texture);
         // writeTextureToFile("../", "DS-mip-" + std::to_string(i) + ".png", mip.pixels);
         prev_texture = &mip.pixels.getTexture();

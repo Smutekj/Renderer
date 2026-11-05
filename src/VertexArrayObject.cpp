@@ -86,6 +86,12 @@ VertexArrayObject::~VertexArrayObject()
         glDeleteVertexArrays(1, &m_vao_handle);
     }
 }
+void VertexArrayObject::init(VAOId layout,
+                             GLuint vertex_buffer_offset,
+                             GLuint vertex_buffer_handle)
+{
+    init(layout, vertex_buffer_offset, vertex_buffer_handle, 0, 0);
+}
 
 void VertexArrayObject::init(VAOId layout,
                              GLuint vertex_buffer_offset,
@@ -163,4 +169,9 @@ void VertexArrayObject::init(VAOId layout,
 void VertexArrayObject::bind() const
 {
     glBindVertexArray(m_vao_handle);
+}
+    
+GLuint VertexArrayObject::getHandle()const
+{
+    return m_vao_handle;
 }

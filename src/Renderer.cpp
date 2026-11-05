@@ -72,7 +72,6 @@ Renderer::Renderer()
 
     registerDrawable<TextDrawable>(s_default_shaders.getShader("Text"));
     registerDrawable<SpriteDrawable>(s_default_shaders.getShader("Sprite"));
-
 }
 
 Renderer::Renderer(RenderTarget &target)
@@ -464,17 +463,22 @@ void Renderer::drawBatched<RectangleSimple>(RectangleSimple &rect, TextureArray 
     BatchConfig config(textures, p_shader_program);
 
     std::array<Vertex, 6> verts;
-    verts[0] = {{-1.f / 2.f, -1.f / 2.f}, rect.m_color, {0.f, 0.f}, rect.depth};
-    verts[1] = {{+1.f / 2.f, -1.f / 2.f}, rect.m_color, {1.f, 0.f}, rect.depth};
-    verts[2] = {{+1.f / 2.f, +1.f / 2.f}, rect.m_color, {1.f, 1.f}, rect.depth};
-    verts[3] = {{-1.f / 2.f, +1.f / 2.f}, rect.m_color, {0.f, 1.f}, rect.depth};
-    verts[4] = {{-1.f / 2.f, -1.f / 2.f}, rect.m_color, {0.f, 0.f}, rect.depth};
-    verts[5] = {{+1.f / 2.f, +1.f / 2.f}, rect.m_color, {1.f, 1.f}, rect.depth};
+    verts[0] = {{-1.f, -1.f}, rect.m_color, {0.f, 0.f}, rect.depth};
+    verts[1] = {{+1.f, -1.f}, rect.m_color, {1.f, 0.f}, rect.depth};
+    verts[2] = {{+1.f, +1.f}, rect.m_color, {1.f, 1.f}, rect.depth};
+    verts[3] = {{-1.f, +1.f}, rect.m_color, {0.f, 1.f}, rect.depth};
+    verts[4] = {{-1.f, -1.f}, rect.m_color, {0.f, 0.f}, rect.depth};
+    verts[5] = {{+1.f, +1.f}, rect.m_color, {1.f, 1.f}, rect.depth};
 
     //! set color and transform positions
+    glm::mat4 matrix;
+    matrix = glm::translate(glm::mat4(1), glm::vec3(rect.getPosition().x, rect.getPosition().y, 0));
+    matrix = glm::rotate(matrix, rect.getRotation(), glm::vec3(0, 0, 1));
+    matrix = glm::scale(matrix, glm::vec3(rect.getScale().x, rect.getScale().y, 1.f));
     for (auto &v : verts)
     {
-        rect.transform(v.pos);
+        glm::vec4 transformed_pos = matrix * glm::vec4(v.pos.x, v.pos.y, 0., 1.f);
+        v.pos = {transformed_pos.x, transformed_pos.y};
     }
 
     m_batches.pushVertices(verts.data(), verts.size(), config);
@@ -633,7 +637,7 @@ void Renderer::drawAllInto(RenderTarget &target)
     // glBindBufferBase(GL_UNIFORM_BUFFER, 1, 0);
 }
 
-void Renderer::drawAllInto(RenderTarget &target, const glm::mat4& view_mat)
+void Renderer::drawAllInto(RenderTarget &target, const glm::mat4 &view_mat)
 {
     target.bind();
 
@@ -661,7 +665,7 @@ void Renderer::drawAll()
     drawAllInto(*m_target);
 }
 
-void Renderer::drawAll(const glm::mat4& view_mat)
+void Renderer::drawAll(const glm::mat4 &view_mat)
 {
     drawAllInto(*m_target, view_mat);
 }

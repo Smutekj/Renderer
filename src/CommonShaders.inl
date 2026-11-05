@@ -294,7 +294,7 @@ void main()
     float input_alpha = input_pixel.a;
     // check whether fragment output is higher than threshold, if so output as brightness color
     float brightness = dot(input_color, vec3(0.2126, 0.7152, 0.0722));
-    float bright_alpha = smoothstep(u_brightness_threshold, u_brightness_threshold+0.03, brightness);
+    float bright_alpha = step(u_brightness_threshold, brightness);
     FragColor = bright_alpha * vec4(input_color, input_alpha);
 })V0G0N";
 
@@ -683,7 +683,7 @@ vec4 upsample = e*4.0;
      upsample *= 1.0 / 16.0;
      vec4 tone_mapped = vec4(1.0) - exp(-(upsample + u_source_weight * source_color * source_color.a)*u_color_modulation);
      float alpha = min(max(tone_mapped.a, source_color.a), 1.);
-     FragColor =  vec4(tone_mapped.rgb * alpha, alpha);
+     FragColor =  vec4(tone_mapped.rgb, alpha);
  }
 )V0G0N";
 

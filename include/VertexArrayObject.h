@@ -146,11 +146,18 @@ public:
 
     void init(VAOId layout,
               GLuint vertex_buffer_offset,
+              GLuint vertex_buffer_handle
+    );
+
+    void init(VAOId layout,
+              GLuint vertex_buffer_offset,
               GLuint vertex_buffer_handle,
               GLuint instance_buffer_offset,
               GLuint instance_buffer_handle);
 
         void bind() const;
+        
+    GLuint getHandle()const;
 
 private:
     GLuint m_vao_handle = 0u;

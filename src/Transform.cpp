@@ -56,7 +56,7 @@ static glm::mat4 getMatrix(const Transform &transform)
     glm::mat4 matrix;
     matrix = glm::translate(glm::mat4(1), glm::vec3(transform.getPosition().x, transform.getPosition().y, 0));
     matrix = glm::rotate(matrix, transform.getRotation(), glm::vec3(0, 0, 1));
-    matrix = glm::scale(matrix, glm::vec3(transform.getScale().x, transform.getScale().y, 0));
+    matrix = glm::scale(matrix, glm::vec3(transform.getScale().x, transform.getScale().y, 1));
     return matrix;
 }
 
