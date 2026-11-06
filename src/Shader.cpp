@@ -1018,6 +1018,7 @@ void ShaderProgramHolder::insertShader(const std::string &id,
                                        std::vector<ShaderRepresentation> pipeline)
 {
     ShaderProgram program;
+    program.name = id;
     ShaderProgramHolder::ShaderProgramData data = {.id = id};
     for (auto [type, representation] : pipeline)
     {
@@ -1051,7 +1052,6 @@ void ShaderProgramHolder::insertShader(const std::string &id,
     }
 
     m_shader_data.push_back(data);
-    program.name = id;
     m_shaders.emplace_back(std::move(program));
 }
 

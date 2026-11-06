@@ -31,7 +31,7 @@ Window::Window(int width, int height)
     Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;
     window_flags |= SDL_WINDOW_RESIZABLE;
     m_handle =
-        SDL_CreateWindow("Space Race",
+        SDL_CreateWindow("AI is stupid",
                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                          width, height,
                          window_flags);
@@ -43,7 +43,6 @@ Window::Window(int width, int height)
 
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-
 
     m_gl_context = SDL_GL_CreateContext(m_handle);
     if (SDL_GL_SetSwapInterval(1) == -1)
@@ -77,6 +76,22 @@ Window::Window(int width, int height)
     LOGI("GL_VERSION: %s\n", glGetString(GL_VERSION));
     LOGI("GL_VENDOR   = %s\n", glGetString(GL_VENDOR));
     LOGI("GL_RENDERER = %s\n", glGetString(GL_RENDERER));
+
+    GLint ssbo_max_size, ssbo_max_bindings, ssbo_max_combined_size, ssbo_max_compute_storage_blocks;
+    glGetIntegerv(GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &ssbo_max_size);
+    glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &ssbo_max_bindings);
+    LOGI("Max SSBO Size: %f MB", (float)ssbo_max_size / (float)(1 << 20));
+    LOGI("Max SSBO Bindings: %d", ssbo_max_bindings);
+
+    glGetIntegerv(GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS, &ssbo_max_combined_size);
+    glGetIntegerv(GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS, &ssbo_max_compute_storage_blocks);
+    LOGI("GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS: %d", ssbo_max_combined_size);
+    LOGI("GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS: %d", ssbo_max_compute_storage_blocks);
+    // LOGI("GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS: %d", );
+    // LOGI("GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS: %d");
+    // LOGI("GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES: %d");
+    // LOGI("GL_MAX_UNIFORM_BUFFER_BINDINGS: %d" );
+    // LOGI("GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT: %d");
 
     glViewport(0, 0, size_check.x, size_check.y);
     setSize(size_check.x, size_check.y);
