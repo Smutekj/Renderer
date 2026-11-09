@@ -22,7 +22,7 @@ public:
     GlBuffer() = default;
     ~GlBuffer();
 
-    void initialize(GlBufferType type, std::size_t max_size);
+    void initialize(GlBufferType type, std::size_t max_size, const void* data = nullptr);
     void setData(std::size_t bytes_size, const void *data, std::size_t offset);
 
     void bind(GLuint binding);

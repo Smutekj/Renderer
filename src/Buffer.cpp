@@ -31,7 +31,7 @@ GlBuffer::~GlBuffer()
     }
 }
 
-void GlBuffer::initialize(GlBufferType type, std::size_t max_size)
+void GlBuffer::initialize(GlBufferType type, std::size_t max_size, const void* data)
 {
     if (m_handle == 0)
     {
@@ -42,7 +42,7 @@ void GlBuffer::initialize(GlBufferType type, std::size_t max_size)
 
     GLint gl_type = getGlCode(type);
     glBindBuffer(gl_type, m_handle);
-    glBufferData(gl_type, m_size, nullptr, GL_STREAM_DRAW);
+    glBufferData(gl_type, m_size, data, GL_STREAM_DRAW);
     glBindBuffer(gl_type, 0);
 }
 
