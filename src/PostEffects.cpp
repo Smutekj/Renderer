@@ -70,7 +70,6 @@ TexMip::TexMip(int width, int height, TextureOptions option)
 {
 }
 
-
 BloomPhysical::BloomPhysical(int width, int height, TextureOptions tex_options, BloomParams parameters)
     : m_tex_options(tex_options),
       m_mip_count(parameters.mip_count),
@@ -112,10 +111,12 @@ void BloomPhysical::resizeImpl(int w, int h)
 
 void BloomPhysical::process(Texture &source, Renderer &target)
 {
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, sizeof("Bloom"), "Bloom");
     m_upsample_pass.setUniform("u_filter_radius", filter_radius / target.m_view.getScale().x);
 
     using bf = BlendFactor;
 
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, sizeof("Clear And Brightness"), "Clear And Brightness");
     for (auto &mip : m_mips)
     {
         mip.pixels.clear({0, 0, 0, 0});
@@ -124,9 +125,11 @@ void BloomPhysical::process(Texture &source, Renderer &target)
     m_brightness_pass.setUniform("u_brightness_threshold", brightness_threshold);
     m_brightness_pass.setUniform("u_src_resolution", glm::vec2(source.getSize().x, source.getSize().y));
     m_screen_sprite.draw(m_bright_pixels, m_brightness_pass, source);
+    glPopDebugGroup();
 
     Texture *prev_texture = &m_bright_pixels.getTexture();
 
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, sizeof("Downsample mips"), "Downsample mips");
     int i = 0;
     for (std::size_t mip_id = 0; mip_id < m_mips.size(); ++mip_id)
     {
@@ -137,7 +140,9 @@ void BloomPhysical::process(Texture &source, Renderer &target)
         prev_texture = &mip.pixels.getTexture();
         i++;
     }
+    glPopDebugGroup();
 
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, sizeof("Upsample mips"), "Upsample mips");
     for (int mip_id = (int)m_mips.size() - 2; mip_id >= 0; mip_id--)
     {
         prev_texture = &m_mips.at(mip_id + 1).pixels.getTexture();
@@ -146,15 +151,20 @@ void BloomPhysical::process(Texture &source, Renderer &target)
         m_upsample_pass.setUniform("u_aspect_ratio", mip.getAspect());
         m_screen_sprite.draw(mip.pixels, m_upsample_pass, *prev_texture);
     }
+    glPopDebugGroup();
     // writeTextureToFile("../", "US-mip-" + std::to_string(1) + ".png", m_mips.at(0).pixels);
 
     auto &bloom_src = m_mips.front().pixels;
 
+    glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 1, sizeof("Mix Bloom"), "Mix Bloom");
     m_mixer_pass.setUniform("u_source_weight", source_weight);
     m_mixer_pass.setUniform("u_color_modulation", color_modulation);
     m_mixer_pass.setUniform("u_aspect_ratio", m_mips.front().getAspect());
     setBlendParams({bf::One, bf::One, bf::One, bf::OneMinusSrcAlpha});
     m_screen_sprite.draw(target.getTarget(), m_mixer_pass, source, bloom_src.getTexture());
+    glPopDebugGroup();
+
+    glPopDebugGroup();
 }
 
 BloomDualKawase::BloomDualKawase(int width, int height, int mip_count, TextureOptions options,

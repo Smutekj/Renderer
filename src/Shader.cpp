@@ -47,6 +47,10 @@ void updateUniform(GLint location, const ValueType &value)
     {
         glUniform4f(location, value.x, value.y, value.z, value.w);
     }
+    else if constexpr (std::is_same_v<ValueType, Color>)
+    {
+        glUniform4f(location, value.r, value.g, value.b, value.a);
+    }
     else if constexpr (std::is_same_v<ValueType, glm::mat2>)
     {
         glUniformMatrix2fv(location, 1, GL_FALSE, &value[0][0]);
@@ -62,6 +66,10 @@ void updateUniform(GLint location, const ValueType &value)
     else if constexpr (std::is_same_v<ValueType, utils::Vector2i>)
     {
         glUniform2i(location, value.x, value.y);
+    }
+    else if constexpr (std::is_same_v<ValueType, utils::Vector2u>)
+    {
+        glUniform2ui(location, value.x, value.y);
     }
     else if constexpr (std::is_same_v<ValueType, utils::Vector2f>)
     {
@@ -696,6 +704,10 @@ UniformType extractValue(const std::string &type_string, const std::string &init
         {
             value = utils::Vector2f(1, 1);
         }
+        else if (type_string == "uvec2")
+        {
+            value = utils::Vector2u(1, 1);
+        }
         else if (type_string == "vec3")
         {
             value = glm::vec3(1, 1, 1);
@@ -735,6 +747,14 @@ UniformType extractValue(const std::string &type_string, const std::string &init
             replace(value_string, ")", "");
             auto values = separateLine(value_string, ',');
             value = glm::vec2(std::stof(values[0]), std::stof(values[1]));
+        }
+        else if (type_string == "uvec2")
+        {
+            replace(value_string, type_string, "");
+            replace(value_string, "(", "");
+            replace(value_string, ")", "");
+            auto values = separateLine(value_string, ',');
+            value = utils::Vector2u(std::stoi(values[0]), std::stoi(values[1]));
         }
         else if (type_string == "vec3")
         {

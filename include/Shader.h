@@ -42,7 +42,9 @@ using UniformType = std::variant<float,
                                  glm::mat4,
                                  Color,
                                  utils::Vector2i,
-                                 utils::Vector2f>;
+                                 utils::Vector2f,
+                                 utils::Vector2u
+                                 >;
 
 //! \struct VariablesData
 //! \brief contains mappings from uniform names of uniforms and textures in corresponding shader

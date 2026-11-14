@@ -661,26 +661,27 @@ void main(){
 // d - e - f
 // g - h - i
 // === ('e' is the current texel) === 
- vec4 a = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y + y));
- vec4 b = texture(u_texture, vec2(v_tex_coord.x,     v_tex_coord.y + y));
- vec4 c = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y + y));
+//  vec4 a = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y + y));
+//  vec4 b = texture(u_texture, vec2(v_tex_coord.x,     v_tex_coord.y + y));
+//  vec4 c = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y + y));
 
- vec4 d = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y));
+//  vec4 d = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y));
  vec4 e = texture(u_texture, vec2(v_tex_coord.x,     v_tex_coord.y));
- vec4 f = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y));
+//  vec4 f = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y));
 
- vec4 g = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y - y));
- vec4 h = texture(u_texture, vec2(v_tex_coord.x,     v_tex_coord.y - y));
- vec4 i = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y - y));
+//  vec4 g = texture(u_texture, vec2(v_tex_coord.x - x, v_tex_coord.y - y));
+//  vec4 h = texture(u_texture, vec2(v_tex_coord.x,     v_tex_coord.y - y));
+//  vec4 i = texture(u_texture, vec2(v_tex_coord.x + x, v_tex_coord.y - y));
 
 // Apply weighted distribution, by using a 3x3 tent filter:
 //  1   | 1 2 1 |
 // -- * | 2 4 2 |
 // 16   | 1 2 1 |
-vec4 upsample = e*4.0;
-     upsample += (b+d+f+h)*2.0;
-     upsample += (a+c+g+i);
-     upsample *= 1.0 / 16.0;
+// vec4 upsample = e*4.0;
+//      upsample += (b+d+f+h)*2.0;
+//      upsample += (a+c+g+i);
+//      upsample *= 1.0 / 16.0;
+    vec4 upsample = e;
      vec4 tone_mapped = vec4(1.0) - exp(-(upsample + u_source_weight * source_color * source_color.a)*u_color_modulation);
      float alpha = min(max(tone_mapped.a, source_color.a), 1.);
      FragColor =  vec4(tone_mapped.rgb, alpha);

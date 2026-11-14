@@ -6,7 +6,6 @@
 #include <SDL_opengles2.h>
 #include <GLES3/gl3platform.h>
 #include <GLES3/gl3.h>
-
 #ifndef GLES
     #define GLES
 #endif
@@ -98,3 +97,12 @@ void inline bindVertexAttributes(GLuint buffer, std::vector<int> sizes)
         offset += sizes.at(i);
     }
 }
+
+//! helper macro for pushing debug info
+#ifdef DEBUG
+#define PUSH_DEBUG_LITERAL_GL(id, msg) glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, id, sizeof(msg), msg);
+#define POP_DEBUG_GL() glPopDebugGroup();
+#else
+#define PUSH_DEBUG_LITERAL_GL(id, msg)
+#define POP_DEBUG_GL()
+#endif
