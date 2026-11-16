@@ -43,6 +43,14 @@ bool TimerQuery::queryResult(double &result_ms)
     std::size_t query_frames_count = m_handles.size();
     std::size_t query_frame_id = (current_frame_id + (query_frames_count) - (query_frames_count - 1)) % query_frames_count;
     current_frame_id = (current_frame_id + 1) % (query_frames_count);
+    if(m_first_round)
+    {
+        if(current_frame_id > 0u)
+        {
+            return false;
+        }
+        m_first_round = false;
+    }
 
     glGetQueryObjectiv(m_handles.at(query_frame_id), GL_QUERY_RESULT_AVAILABLE, &m_available.at(query_frame_id));
     if (m_available.at(query_frame_id))

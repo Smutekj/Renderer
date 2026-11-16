@@ -18,4 +18,5 @@ private:
     std::size_t current_frame_id = 0;
     std::vector<GLuint> m_handles;
     std::vector<GLint> m_available;
+    bool m_first_round = true;
 };
