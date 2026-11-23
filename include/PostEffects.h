@@ -76,7 +76,7 @@ struct BloomParams
 {
     float source_weight = 1.f;
     float filter_radius = 0.005;
-    float brightness_threshold = 1.f;
+    float brightness_threshold = 0.f;
     float color_modulation = 1.5f;
     int mip_count = 3;
 };

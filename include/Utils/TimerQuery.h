@@ -6,7 +6,13 @@
 
 struct TimerQuery
 {
+    TimerQuery() = default;
     ~TimerQuery();
+
+    TimerQuery(const TimerQuery &other) = delete;
+    TimerQuery &operator=(const TimerQuery &other) = delete;
+    TimerQuery(TimerQuery &&other);
+    TimerQuery &operator=(TimerQuery &&other);
 
     void init(uint32_t query_frames_count = 5);
     void begin();

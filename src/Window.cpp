@@ -28,7 +28,7 @@ Window::Window(int width, int height)
     SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     // Create SDL window
-    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN;
+    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN ;
     m_handle =
         SDL_CreateWindow("AI is stupid",
                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -44,7 +44,7 @@ Window::Window(int width, int height)
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
     m_gl_context = SDL_GL_CreateContext(m_handle);
-    if (SDL_GL_SetSwapInterval(0) == -1)
+    if (SDL_GL_SetSwapInterval(1) == -1)
     {
         LOGI("VSYNC not supported!");
     }

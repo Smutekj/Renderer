@@ -72,8 +72,13 @@ GLenum inline glCheckError_(const char *file, int line, const char *message = ""
 // #define glCheckErrorMsg(x)
 // #define glCheckError() []() {}
 // #else
+#ifdef DEBUG
 #define glCheckErrorMsg(x) glCheckError_(__FILE__, __LINE__, x)
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
+#else 
+#define glCheckErrorMsg(x) 
+#define glCheckError() 
+#endif
 // #endif
 
 

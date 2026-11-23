@@ -2,12 +2,25 @@
 
 #include "IncludesGl.h"
 
+#include <utility>
+
 TimerQuery::~TimerQuery()
 {
     if (m_handles.size() > 0)
     {
         glDeleteQueries(m_handles.size(), m_handles.data());
     }
+}
+
+TimerQuery::TimerQuery(TimerQuery &&other)
+{
+    m_handles = std::exchange(other.m_handles, std::vector<GLuint>{});
+}
+
+TimerQuery &TimerQuery::operator=(TimerQuery &&other)
+{
+    m_handles = std::exchange(other.m_handles, std::vector<GLuint>{});
+    return *this;
 }
 
 void TimerQuery::init(uint32_t query_frames_count)
@@ -43,9 +56,9 @@ bool TimerQuery::queryResult(double &result_ms)
     std::size_t query_frames_count = m_handles.size();
     std::size_t query_frame_id = (current_frame_id + (query_frames_count) - (query_frames_count - 1)) % query_frames_count;
     current_frame_id = (current_frame_id + 1) % (query_frames_count);
-    if(m_first_round)
+    if (m_first_round)
     {
-        if(current_frame_id > 0u)
+        if (current_frame_id > 0u)
         {
             return false;
         }
