@@ -30,6 +30,7 @@ public:
     void bind(GlBufferType type);
     void bind();
     void unbind();
+    void release();
     
     std::size_t size()const;
 

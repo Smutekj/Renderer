@@ -43,8 +43,7 @@ using UniformType = std::variant<float,
                                  Color,
                                  utils::Vector2i,
                                  utils::Vector2f,
-                                 utils::Vector2u
-                                 >;
+                                 utils::Vector2u>;
 
 //! \struct VariablesData
 //! \brief contains mappings from uniform names of uniforms and textures in corresponding shader
@@ -174,8 +173,8 @@ public:
     void linkShaders();
 
     void use();
-    
-    GLuint getId()const;
+
+    GLuint getId() const;
 
     bool isValid() const;
 
@@ -237,8 +236,8 @@ public:
     ShaderProgram &getShader(const std::string &id);
     ShaderProgram &getShader(std::size_t index);
 
-    
     void addIncludeDir(std::filesystem::path dir);
+
 private:
     bool reloadShader(ShaderProgram &old_program, ShaderProgramData &data);
 

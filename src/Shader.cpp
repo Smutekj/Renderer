@@ -901,6 +901,10 @@ void ShaderProgram::pushShader(const std::filesystem::path &shader_code_path,
                                ShaderType type,
                                const std::vector<std::filesystem::path> &include_dirs)
 {
+    if (!m_id)
+    {
+        m_id = glCreateProgram();
+    }
 
 #if !defined(__ANDROID__)
     glsl_include::ShaderLoader loader = glsl_include::ShaderLoader("#include", include_dirs);

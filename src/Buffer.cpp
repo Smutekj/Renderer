@@ -86,6 +86,16 @@ void GlBuffer::unbind()
     glBindBufferBase(getGlCode(m_type), m_binding, 0);
 }
 
+void GlBuffer::release()
+{
+    if (m_handle != 0)
+    {
+        glDeleteBuffers(1, &m_handle);
+        m_handle = 0;
+        m_size = 0;
+    }
+}
+
 GLuint GlBuffer::getHandle() const
 {
     return m_handle;
