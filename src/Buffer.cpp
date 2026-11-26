@@ -44,6 +44,14 @@ void GlBuffer::initialize(GlBufferType type, std::size_t max_size, const void* d
     glBindBuffer(gl_type, m_handle);
     glBufferData(gl_type, m_size, data, GL_STREAM_DRAW);
     glBindBuffer(gl_type, 0);
+    
+    if(data == nullptr)
+    {
+        //! clear the buffer if we do not initailzie it with own values
+        uint8_t zero = 0;
+        glClearNamedBufferData(m_handle, GL_R8UI, GL_RED_INTEGER, GL_UNSIGNED_BYTE, &zero);
+    }
+    
 }
 
 void GlBuffer::setData(std::size_t bytes_size, const void *data, std::size_t offset)

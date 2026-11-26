@@ -998,7 +998,6 @@ void ShaderProgram::setUniform(const std::string &uniform_name, UniformType valu
 
 void ShaderProgram::updateUniforms()
 {
-    glCheckError();
     for (auto &it : m_uniforms.uniforms)
     {
         const std::string &key = it.first;
@@ -1012,7 +1011,7 @@ void ShaderProgram::updateUniforms()
                 updateUniform<T>(location, v);
             };
             std::visit(update_value, uniform.value);
-            glCheckErrorMsg((key + std::string{" does not exist in the shader "}).c_str());
+            // glCheckErrorMsg((key + std::string{" does not exist in the shader "}).c_str());
 
             uniform.needs_update = false;
         }

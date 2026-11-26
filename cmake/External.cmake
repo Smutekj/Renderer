@@ -1,12 +1,12 @@
 include(FetchContent)
 
 ############# glm #############
-FetchContent_Declare(
-  glm
-  GIT_REPOSITORY https://github.com/g-truc/glm.git
-  GIT_TAG master
-)
-FetchContent_MakeAvailable(glm)
+# FetchContent_Declare(
+#   glm
+#   GIT_REPOSITORY https://github.com/g-truc/glm.git
+#   GIT_TAG master
+# )
+# FetchContent_MakeAvailable(glm)
 
 
 ############# SDL2 #############
@@ -21,13 +21,13 @@ FetchContent_MakeAvailable(glm)
 #set(SDL_RENDER OFF CACHE BOOL "" FORCE)
 #set(SDL_THREADS ON CACHE BOOL "" FORCE)
 #set(SDL_TIMERS OFF CACHE BOOL "" FORCE)
-FetchContent_Declare(
-  SDL2
-  GIT_REPOSITORY https://github.com/libsdl-org/SDL
-  GIT_TAG SDL2
-  )
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DSDL_TEST_LIBRARY=OFF -DSDL2_DISABLE_INSTALL=ON")
-FetchContent_MakeAvailable(SDL2)
+# FetchContent_Declare(
+#   SDL2
+#   GIT_REPOSITORY https://github.com/libsdl-org/SDL
+#   GIT_TAG SDL2
+#   )
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DSDL_TEST_LIBRARY=OFF -DSDL2_DISABLE_INSTALL=ON")
+# FetchContent_MakeAvailable(SDL2)
   
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten") # emscripten has its own SDL2
   ############# SDL_mixer #############
