@@ -1112,7 +1112,7 @@ void ShaderProgramHolder::refresh()
                 auto path = std::get<std::filesystem::path>(shader_data.representation);
 
                 auto new_last_write_time = std::filesystem::last_write_time(path);
-                // if (new_last_write_time > shader_data.last_write_time)
+                if (new_last_write_time > shader_data.last_write_time)
                 {
                     reloadShader(m_shaders.at(i), m_shader_data[i]);
                     shader_data.last_write_time = new_last_write_time;
