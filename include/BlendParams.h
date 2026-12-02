@@ -12,10 +12,6 @@ struct BlendParams
     BlendFactor dst_factor = BlendFactor::OneMinusSrcAlpha;
     BlendFactor src_alpha = BlendFactor::One;
     BlendFactor dst_alpha = BlendFactor::OneMinusSrcAlpha;
-
-    BlendParams() = default;
-    BlendParams(BlendFactor src_fact, BlendFactor dst_fact);
-    BlendParams(BlendFactor src_fact, BlendFactor dst_fact, BlendFactor src_a, BlendFactor dst_a);
 };
 
 //! \brief Calls OpenGL function which sets the blending function parameters
