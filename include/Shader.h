@@ -165,9 +165,6 @@ public:
     ShaderProgram(ShaderProgram &&other);
     ShaderProgram &operator=(ShaderProgram &&other);
 
-    void pushShader(const std::filesystem::path &shader_code_path,
-                    ShaderType type,
-                    const std::vector<std::filesystem::path> &include_dirs = {});
     void pushShaderCode(const std::string &shader_code,
                         ShaderType type);
     void linkShaders();
@@ -205,11 +202,16 @@ struct ShaderRepresentation
 
 class ShaderProgramHolder
 {
+    struct FileInfo
+    {
+        std::filesystem::path path;
+        std::filesystem::file_time_type last_write_time;
+    };
     struct ShaderInfo
     {
         ShaderType type;
         ShaderCodeRepresentation representation;
-        std::filesystem::file_time_type last_write_time;
+        std::vector<FileInfo> included_files;
     };
     struct ShaderProgramData
     {
@@ -239,6 +241,7 @@ public:
     void addIncludeDir(std::filesystem::path dir);
 
 private:
+    void pushShader(ShaderProgram &program, ShaderInfo &shader_info);
     bool reloadShader(ShaderProgram &old_program, ShaderProgramData &data);
 
 private:

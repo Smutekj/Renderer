@@ -897,25 +897,6 @@ ShaderProgram &ShaderProgram::operator=(ShaderProgram &&other)
     return *this;
 }
 
-void ShaderProgram::pushShader(const std::filesystem::path &shader_code_path,
-                               ShaderType type,
-                               const std::vector<std::filesystem::path> &include_dirs)
-{
-    if (!m_id)
-    {
-        m_id = glCreateProgram();
-    }
-
-#if !defined(__ANDROID__)
-    glsl_include::ShaderLoader loader = glsl_include::ShaderLoader("#include", include_dirs);
-    std::string shader_code = loader.load_shader(shader_code_path.string());
-#else
-    std::string shader_code = loadFileToString(shader_code_path);
-#endif
-
-    pushShaderCode(shader_code, type);
-}
-
 void ShaderProgram::pushShaderCode(const std::string &shader_code,
                                    ShaderType type)
 {
@@ -1037,6 +1018,50 @@ ShaderProgramHolder::ShaderProgramHolder(std::vector<std::filesystem::path> incl
 {
 }
 
+void ShaderProgramHolder::pushShader(ShaderProgram &program, ShaderInfo &shader_info)
+{
+    auto visitor = [&](auto &&representation)
+    {
+        using T = std::decay_t<decltype(representation)>;
+        if constexpr (std::is_same_v<T, std::filesystem::path>)
+        {
+#if !defined(__ANDROID__)
+            glsl_include::ShaderLoader loader("#include", m_include_dirs);
+            std::string shader_code = loader.load_shader(representation);
+            const std::vector<std::filesystem::path> included_files = loader.getIncludedFiles();
+#else
+            std::string shader_code = loadFileToString(representation);
+            const std::vector<std::filesystem::path> included_files{representation.lexically_normal()};
+#endif
+
+            shader_info.included_files.clear();
+            for (const std::filesystem::path &path : included_files)
+            {
+                std::error_code error;
+                const auto last_write_time = std::filesystem::last_write_time(path, error);
+                if (error)
+                {
+                    LOGW("Unable to read shader file timestamp for %s: %s", path.string().c_str(), error.message().c_str());
+                }
+                shader_info.included_files.push_back(
+                    {path, error ? std::filesystem::file_time_type::max() : last_write_time});
+            }
+            program.pushShaderCode(shader_code, shader_info.type);
+        }
+        else if constexpr (std::is_same_v<T, ShaderCodeLiteral>)
+        {
+            shader_info.included_files.clear();
+            program.pushShaderCode(std::string{representation}, shader_info.type);
+        }
+        else if constexpr (std::is_same_v<T, ShaderCodeString>)
+        {
+            shader_info.included_files.clear();
+            program.pushShaderCode(representation, shader_info.type);
+        }
+    };
+    std::visit(visitor, shader_info.representation);
+}
+
 void ShaderProgramHolder::insertShader(const std::string &id,
                                        std::vector<ShaderRepresentation> pipeline)
 {
@@ -1048,23 +1073,7 @@ void ShaderProgramHolder::insertShader(const std::string &id,
         auto visitor = [&](auto &&repre)
         {
             data.shaders_info.push_back({.type = type, .representation = repre});
-
-            using T = std::decay_t<decltype(repre)>;
-            if constexpr (std::is_same_v<T, std::filesystem::path>)
-            {
-                program.pushShader(repre, type, m_include_dirs);
-                data.shaders_info.back().last_write_time = std::filesystem::last_write_time(repre);
-            }
-            else if constexpr (std::is_same_v<T, ShaderCodeLiteral>)
-            {
-                program.pushShaderCode(std::string{repre}, type);
-                data.shaders_info.back().last_write_time = std::filesystem::file_time_type::max();
-            }
-            else if constexpr (std::is_same_v<T, ShaderCodeString>)
-            {
-                program.pushShaderCode(repre, type);
-                data.shaders_info.back().last_write_time = std::filesystem::file_time_type::max();
-            }
+            pushShader(program, data.shaders_info.back());
         };
         std::visit(visitor, representation);
     }
@@ -1106,18 +1115,28 @@ void ShaderProgramHolder::refresh()
         auto &[id, shaders_data] = m_shader_data[i];
         for (ShaderInfo &shader_data : shaders_data)
         {
-            //! if the shader is represented by a file_path and has been overwritten
-            if (std::holds_alternative<std::filesystem::path>(shader_data.representation))
+            bool file_changed = false;
+            for (const FileInfo &file_info : shader_data.included_files)
             {
-                auto path = std::get<std::filesystem::path>(shader_data.representation);
-
-                auto new_last_write_time = std::filesystem::last_write_time(path);
-                if (new_last_write_time > shader_data.last_write_time)
+                std::error_code error;
+                auto new_last_write_time = std::filesystem::last_write_time(file_info.path, error);
+                if (error)
                 {
-                    reloadShader(m_shaders.at(i), m_shader_data[i]);
-                    shader_data.last_write_time = new_last_write_time;
+                    LOGW("Unable to read shader file timestamp for %s: %s",
+                         file_info.path.string().c_str(), error.message().c_str());
+                    file_changed = true;
                     break;
                 }
+                if (new_last_write_time != file_info.last_write_time)
+                {
+                    file_changed = true;
+                    break;
+                }
+            }
+            if (file_changed)
+            {
+                reloadShader(m_shaders.at(i), m_shader_data[i]);
+                break;
             }
         }
     }
@@ -1126,13 +1145,10 @@ void ShaderProgramHolder::refresh()
 bool ShaderProgramHolder::reloadShader(ShaderProgram &old_program, ShaderProgramHolder::ShaderProgramData &data)
 {
     ShaderProgram new_program;
-    for (auto [type, representation, _] : data.shaders_info)
+    ShaderProgramData new_data = data;
+    for (ShaderInfo &shader_info : new_data.shaders_info)
     {
-        auto visitor = [&](auto &&repre)
-        {
-            new_program.pushShader(repre, type, m_include_dirs);
-        };
-        std::visit(visitor, representation);
+        pushShader(new_program, shader_info);
     }
 
     new_program.linkShaders();
@@ -1143,6 +1159,7 @@ bool ShaderProgramHolder::reloadShader(ShaderProgram &old_program, ShaderProgram
         return false;
     }
     old_program = std::move(new_program);
+    data = std::move(new_data);
     return true;
 }
 

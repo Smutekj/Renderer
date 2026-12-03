@@ -23,17 +23,19 @@ namespace glsl_include
      *
      *   @return A string containing the contents of the shader file, with any custom #include statements replaced by their contents.
      */
-    std::string ShaderLoader::load_shader(const std::string &file_path)
+    std::string ShaderLoader::load_shader(const std::filesystem::path &file_path)
     {
-        // If size is 0, it indicates, that we are at the top of the recursive load stack
-        bool stack_top = (m_already_included.size() == 0);
-        if (stack_top)
-        {
-            m_already_included.emplace_back(file_path);
-        }
+        m_already_included.clear();
+        const std::filesystem::path normalized_file_path = file_path.lexically_normal();
+        m_already_included.emplace_back(normalized_file_path);
+        return load_shader_impl(normalized_file_path);
+    }
 
+    std::string ShaderLoader::load_shader_impl(const std::filesystem::path &file_path)
+    {
+        const std::filesystem::path normalized_file_path = file_path.lexically_normal();
         std::string ret_data = "";
-        std::ifstream file(file_path);
+        std::ifstream file(normalized_file_path);
         if (!file.good())
         {
             std::cout << "ERROR [ ShaderLoader::load_shader ]: Failed to start fstream, check if '" << file_path << "' exists\n";
@@ -57,13 +59,14 @@ namespace glsl_include
                     std::replace(rel_include_path.begin(), rel_include_path.end(), '\\', '/');
 #endif
                     //! check if relative path exists w.r.t. path or is in any of the include directories
-                    std::string full_include_path = extract_path(file_path) + rel_include_path;
+                    std::filesystem::path full_include_path =
+                        (normalized_file_path.parent_path() / rel_include_path).lexically_normal();
                     if (!std::filesystem::exists(full_include_path))
                     {
                         bool include_path_exists = false;
-                        for (std::filesystem::path include_dir_path : m_include_dirs)
+                        for (const std::filesystem::path &include_dir_path : m_include_dirs)
                         {
-                            full_include_path = include_dir_path / std::filesystem::path{rel_include_path};
+                            full_include_path = (include_dir_path / rel_include_path).lexically_normal();
                             if (std::filesystem::exists(full_include_path))
                             {
                                 include_path_exists = true;
@@ -78,7 +81,7 @@ namespace glsl_include
                     }
 
                     // Avoid including self
-                    if (file_path == full_include_path)
+                    if (normalized_file_path == full_include_path)
                     {
                         std::cout << "WARNING [ ShaderLoader::load_shader ]: '" << file_path << "' tried to include itself\n";
                         continue;
@@ -96,7 +99,7 @@ namespace glsl_include
                         {
                             m_already_included.push_back(full_include_path);
                             // Repeat recurively
-                            ret_data += load_shader(full_include_path) + "\n";
+                            ret_data += load_shader_impl(full_include_path) + "\n";
                         }
                     }
                 }
@@ -111,32 +114,7 @@ namespace glsl_include
         {
             std::cout << "ERROR [ ShaderLoader::load_shader ]: Unable to open file '" << file_path << "'\n";
         }
-        // We are back to the first call
-        if (stack_top)
-        {
-            m_already_included.clear();
-        }
         return ret_data;
-    }
-
-    /**
-     *   Helper function that strips filename from a path, basically getting the path to the directory containing the file
-     *
-     *   @param file_path Input path
-     *
-     *   @return Path without the filename, or an empty string if no separator character fround
-     */
-    std::string ShaderLoader::extract_path(const std::string &path)
-    {
-        // Find the position of the last directory separator
-        std::size_t pos = path.find_last_of("\\/");
-
-        // Strip fname from path
-        if (pos != std::string::npos)
-        {
-            return path.substr(0, pos + 1);
-        }
-        return "";
     }
 
     /**
@@ -166,4 +144,8 @@ namespace glsl_include
         return extracted_string;
     }
 
+    std::vector<std::filesystem::path> ShaderLoader::getIncludedFiles() const
+    {
+        return m_already_included;
+    }
 } //! namespace glsl_include

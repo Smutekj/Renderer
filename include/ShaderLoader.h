@@ -45,17 +45,16 @@ namespace glsl_include
         ShaderLoader(const char *_custom_keyword,
                      const std::vector<std::filesystem::path> &include_dirs = {});
 
-        std::string load_shader(const std::string &file_path);
+        std::string load_shader(const std::filesystem::path &file_path);
+        std::vector<std::filesystem::path> getIncludedFiles() const;
 
     private:
-        std::string extract_path(const std::string &path);
+        std::string load_shader_impl(const std::filesystem::path &file_path);
         std::string extract_first_between(const std::string &input, char start_symbol, char end_symbol);
 
     private:
-        std::vector<std::filesystem::path> m_include_dirs;
-        // Store already included files
-        std::vector<std::string> m_already_included;
-        // Custom keyword
-        std::string m_include_keyword;
+        std::vector<std::filesystem::path> m_include_dirs;     //!< directories that we will look in for includes
+        std::vector<std::filesystem::path> m_already_included; //!< Store already included file paths
+        std::string m_include_keyword;                         //!< Custom include keyword
     };
 } //! namespace glsl_include

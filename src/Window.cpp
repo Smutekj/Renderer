@@ -28,7 +28,7 @@ Window::Window(int width, int height)
     SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     // Create SDL window
-    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN ;
+    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;// | SDL_WINDOW_FULLSCREEN;
     m_handle =
         SDL_CreateWindow("AI is stupid",
                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -76,9 +76,11 @@ Window::Window(int width, int height)
     LOGI("GL_VENDOR   = %s\n", glGetString(GL_VENDOR));
     LOGI("GL_RENDERER = %s\n", glGetString(GL_RENDERER));
 
-    GLint ssbo_max_size, ssbo_max_bindings, ssbo_max_combined_size, ssbo_max_compute_storage_blocks;
+    GLint ssbo_max_size, ssbo_max_bindings, ssbo_max_combined_size, ssbo_max_compute_storage_blocks, max_workgroup_size, max_workgroup_count;
     glGetIntegerv(GL_MAX_SHADER_STORAGE_BLOCK_SIZE, &ssbo_max_size);
     glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &ssbo_max_bindings);
+    glGetIntegeri_v(GL_MAX_COMPUTE_WORK_GROUP_SIZE, 0, &max_workgroup_size);
+    glGetIntegeri_v(GL_MAX_COMPUTE_WORK_GROUP_COUNT, 0, &max_workgroup_count);
     LOGI("Max SSBO Size: %f MB", (float)ssbo_max_size / (float)(1 << 20));
     LOGI("Max SSBO Bindings: %d", ssbo_max_bindings);
 
@@ -86,6 +88,8 @@ Window::Window(int width, int height)
     glGetIntegerv(GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS, &ssbo_max_compute_storage_blocks);
     LOGI("GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS: %d", ssbo_max_combined_size);
     LOGI("GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS: %d", ssbo_max_compute_storage_blocks);
+    LOGI("GL_MAX_COMPUTE_WORK_GROUP_SIZE: %d", max_workgroup_size);
+    LOGI("GL_MAX_COMPUTE_WORK_GROUP_COUNT: %d", max_workgroup_count);
     // LOGI("GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS: %d", );
     // LOGI("GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS: %d");
     // LOGI("GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES: %d");
@@ -140,7 +144,7 @@ void Window::close()
 
 void Window::setFullscreen()
 {
-    if (!SDL_SetWindowFullscreen(m_handle, SDL_WINDOW_FULLSCREEN))
+    if (SDL_SetWindowFullscreen(m_handle, SDL_WINDOW_FULLSCREEN) != 0)
     {
         LOGE("Failed to set fullscreen window! Error: %s", SDL_GetError());
     }
