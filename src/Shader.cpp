@@ -521,7 +521,7 @@ void Shader::recompile()
     glsl_include::ShaderLoader vertex_loader = glsl_include::ShaderLoader("#include");
     glsl_include::ShaderLoader fragment_loader = glsl_include::ShaderLoader("#include");
     std::string vertex_code = vertex_loader.load_shader(m_vertex_path);
-    std::string fragment_code = vertex_loader.load_shader(m_fragment_path);
+    std::string fragment_code = fragment_loader.load_shader(m_fragment_path);
 #else
     std::string vertex_code = loadFileToString(m_vertex_path);
     std::string fragment_code = loadFileToString(m_fragment_path);
