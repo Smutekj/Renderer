@@ -28,9 +28,9 @@ Window::Window(int width, int height)
     SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     // Create SDL window
-    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_FULLSCREEN;
+    Uint32 window_flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN;// | SDL_WINDOW_FULLSCREEN;
     m_handle =
-        SDL_CreateWindow("AI is stupid",
+        SDL_CreateWindow("Stop the Slop",
                          SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                          width, height,
                          window_flags);

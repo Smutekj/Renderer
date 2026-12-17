@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD 20)
 
 include(cmake/CompilerFlags.cmake)
 include(cmake/CompilerWarnings.cmake)
+add_subdirectory(external/sdl2-src)
+add_subdirectory(external/glm-src)
 include(cmake/External.cmake)
 
 add_subdirectory(external/glad)

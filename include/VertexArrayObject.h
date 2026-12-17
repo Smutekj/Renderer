@@ -1,11 +1,15 @@
 #pragma once
 
+#include <vector>
+
+#include <glm/vec3.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
+
 #include "GLTypeDefs.h"
 #include "Vertex.h"
 #include "Rect.h"
 #include "IncludesGl.h"
-
-#include <vector>
 
 //! \struct SpriteInstance
 //! \brief contains data that gets into sprite shaders as attributes
@@ -100,6 +104,18 @@ inline AttributeId makeAttribute()
     else if constexpr (std::is_same_v<T, Rectf>)
     {
         return {.type_id = GL_FLOAT, .count = 4, .size = sizeof(T), .is_normalized = false};
+    }
+    else if constexpr (std::is_same_v<T, glm::vec4>)
+    {
+        return {.type_id = GL_FLOAT, .count = 4, .size = sizeof(T), .is_normalized = false};
+    }
+    else if constexpr (std::is_same_v<T, glm::vec3>)
+    {
+        return {.type_id = GL_FLOAT, .count = 3, .size = sizeof(T), .is_normalized = false};
+    }
+    else if constexpr (std::is_same_v<T, glm::vec2>)
+    {
+        return {.type_id = GL_FLOAT, .count = 2, .size = sizeof(T), .is_normalized = false};
     }
     return {};
 };

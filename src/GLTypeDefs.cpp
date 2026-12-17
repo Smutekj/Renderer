@@ -73,6 +73,10 @@ GLint getGLCode(TextureFormat p) {
             return GL_RGBA;
         case (pm::RGB):
             return GL_RGB;
+        case (pm::R16F):
+            return GL_R16F;
+        case (pm::R32F):
+            return GL_R32F;
         case (pm::R11G11B10F):
             return GL_R11F_G11F_B10F;
         case (pm::RGBA16F):

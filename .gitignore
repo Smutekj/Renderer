@@ -1,0 +1,8 @@
+/.vscode
+/.vs
+/out
+/build*
+/bin
+/Examples/bin
+docs
+CMakePresets.json

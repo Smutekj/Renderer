@@ -70,6 +70,8 @@ enum class TextureFormat
     RGB,
     Red,
     R8,
+    R16F,
+    R32F,
     R11G11B10F,
     RGBA16F,
     RGBA32F,
