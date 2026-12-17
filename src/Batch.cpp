@@ -6,6 +6,7 @@
 #include "Shader.h"
 #include "ViewMatrix.h"
 #include "IncludesGl.h"
+#include "Errors.h"
 
 BatchI::BatchI(VAOId layout)
     : m_layout(layout),

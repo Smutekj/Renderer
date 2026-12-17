@@ -6,6 +6,7 @@
 #include <GLES/gl.h>
 
 #include "IncludesGl.h"
+#include "Errors.h"
 
 #define LOG_CATEGORY SDL_LogCategory::SDL_LOG_CATEGORY_RENDER
 #include "Utils/Logging.h"

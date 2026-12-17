@@ -5,6 +5,7 @@
 #include "RenderTarget.h"
 #include "View.h"
 #include "ViewMatrix.h"
+#include "Errors.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/matrix_transform_2d.hpp>

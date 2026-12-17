@@ -1,6 +1,7 @@
 #include "RenderTarget.h"
 
 #include "IncludesGl.h"
+#include "Errors.h"
 
 //! \brief constructs from width and height
 //! \param width

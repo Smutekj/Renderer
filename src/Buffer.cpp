@@ -3,6 +3,7 @@
 #include <cassert>
 
 #include "IncludesGl.h"
+#include "Errors.h"
 
 GLint getGlCode(GlBufferType type)
 {

@@ -1,5 +1,7 @@
 #include "VertexArrayObject.h"
 
+#include "Errors.h"
+
 VAOId makeVertexArrayVAO()
 {
     VAOId layout;

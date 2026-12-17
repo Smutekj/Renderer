@@ -4,6 +4,7 @@
 #include "Shader.h"
 #include "View.h"
 #include "ViewMatrix.h"
+#include "Errors.h"
 
 VertexArray::VertexArray()
     : m_primitives(GL_TRIANGLES)

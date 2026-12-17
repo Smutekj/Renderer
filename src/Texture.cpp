@@ -8,6 +8,7 @@
 #include "../external/stbimage/stb_image.h"
 
 #include "IncludesGl.h"
+#include "Errors.h"
 
 //! \brief constructs the texture from an \p image_file
 //! \param image_file

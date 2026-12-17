@@ -4,6 +4,7 @@
 #include "../external/stbimage/stb_image_write.h"
 
 #include "IncludesGl.h"
+#include "Errors.h"
 #include "Utils/Logging.h"
 
 FrameBuffer::FrameBuffer()

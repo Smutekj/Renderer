@@ -11,6 +11,7 @@
 // #include FT_STROKER_H //functions to stroke outline paths
 
 #include "IncludesGl.h"
+#include "Errors.h"
 #include "CommonShaders.inl"
 #include "Renderer.h"
 #include "FrameBuffer.h"

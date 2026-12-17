@@ -8,6 +8,7 @@
 
 #include "ShaderLoader.h"
 #include "Utils/Logging.h"
+#include "Errors.h"
 
 static bool replace(std::string &str, const std::string &from, const std::string &to);
 static std::string trim(const std::string &input);
